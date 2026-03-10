@@ -1,0 +1,1704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Study-Buddy Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+/* ===== VARIABLES ===== */
+:root {
+  --primary: #7c3aed;
+  --primary-dark: #5b21b6;
+  --primary-light: #a78bfa;
+  --secondary: #10b981;
+  --danger: #ef4444;
+  --warning: #f59e0b;
+  --info: #3b82f6;
+  --dark: #1f2937;
+  --light: #f8fafc;
+  --gray: #9ca3af;
+  --gray-light: #f3f4f6;
+  --border-radius: 12px;
+  --shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+  --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+  --transition: all 0.3s ease;
+}
+
+/* ===== GLOBAL ===== */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  background: linear-gradient(135deg, #f5f7ff 0%, #f0f4ff 100%);
+  color: var(--dark);
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+h1, h2, h3, h4 {
+  font-family: 'Poppins', sans-serif;
+  font-weight: 600;
+}
+
+/* ===== LAYOUT ===== */
+.container {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* ===== SIDEBAR ===== */
+.sidebar {
+  width: 260px;
+  background: linear-gradient(180deg, #111827 0%, #1f2937 100%);
+  color: white;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--shadow);
+  z-index: 10;
+}
+
+.sidebar-header {
+  padding: 24px 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.sidebar-header h1 {
+  font-size: 24px;
+  text-align: center;
+  background: linear-gradient(90deg, #a78bfa, #7c3aed);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.sidebar-header h1 i {
+  background: linear-gradient(90deg, #a78bfa, #7c3aed);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.sidebar-menu {
+  flex: 1;
+  padding: 20px 0;
+}
+
+.sidebar-menu ul {
+  list-style: none;
+  padding: 0;
+}
+
+.sidebar-menu li {
+  padding: 14px 20px;
+  margin: 8px 12px;
+  cursor: pointer;
+  border-radius: var(--border-radius);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  transition: var(--transition);
+  position: relative;
+  overflow: hidden;
+}
+
+.sidebar-menu li:hover {
+  background: rgba(124, 58, 237, 0.2);
+  transform: translateX(5px);
+}
+
+.sidebar-menu li.active {
+  background: linear-gradient(90deg, rgba(124, 58, 237, 0.9), rgba(124, 58, 237, 0.6));
+  box-shadow: 0 4px 10px rgba(124, 58, 237, 0.3);
+}
+
+.sidebar-menu li.active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  width: 4px;
+  background: var(--primary-light);
+}
+
+.sidebar-menu i {
+  font-size: 18px;
+  width: 24px;
+}
+
+.sidebar-footer {
+  padding: 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 14px;
+  text-align: center;
+  color: var(--gray);
+}
+
+/* ===== MAIN CONTENT ===== */
+.main {
+  flex: 1;
+  padding: 24px;
+  overflow-y: auto;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30px;
+  background: white;
+  padding: 20px;
+  border-radius: var(--border-radius);
+  box-shadow: var(--shadow);
+}
+
+.header-left h2 {
+  font-size: 28px;
+  color: var(--dark);
+}
+
+.header-left p {
+  color: var(--gray);
+  font-size: 15px;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.notification-bell {
+  position: relative;
+  cursor: pointer;
+  font-size: 22px;
+  color: var(--dark);
+}
+
+.notification-count {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  background: var(--danger);
+  color: white;
+  font-size: 12px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+}
+
+.profile-pic {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--primary), var(--primary-light));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 20px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* ===== SECTIONS ===== */
+.section {
+  display: none;
+  animation: fadeIn 0.5s ease;
+}
+
+.section.active {
+  display: block;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ===== HOME SECTION ===== */
+.welcome-card {
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  color: white;
+  padding: 30px;
+  border-radius: var(--border-radius);
+  margin-bottom: 30px;
+  box-shadow: var(--shadow);
+  position: relative;
+  overflow: hidden;
+}
+
+.welcome-card::before {
+  content: '';
+  position: absolute;
+  top: -50px;
+  right: -50px;
+  width: 200px;
+  height: 200px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 50%;
+}
+
+.welcome-card h3 {
+  font-size: 24px;
+  margin-bottom: 10px;
+}
+
+.welcome-card p {
+  opacity: 0.9;
+  max-width: 600px;
+}
+
+.stats-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 20px;
+  margin-bottom: 30px;
+}
+
+.stat-card {
+  background: white;
+  padding: 24px;
+  border-radius: var(--border-radius);
+  box-shadow: var(--shadow);
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  transition: var(--transition);
+}
+
+.stat-card:hover {
+  transform: translateY(-5px);
+  box-shadow: var(--shadow-lg);
+}
+
+.stat-icon {
+  width: 60px;
+  height: 60px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  color: white;
+}
+
+.stat-card:nth-child(1) .stat-icon {
+  background: linear-gradient(135deg, var(--primary), var(--primary-light));
+}
+
+.stat-card:nth-child(2) .stat-icon {
+  background: linear-gradient(135deg, var(--secondary), #34d399);
+}
+
+.stat-card:nth-child(3) .stat-icon {
+  background: linear-gradient(135deg, var(--warning), #fbbf24);
+}
+
+.stat-card:nth-child(4) .stat-icon {
+  background: linear-gradient(135deg, var(--info), #60a5fa);
+}
+
+.stat-content h4 {
+  font-size: 18px;
+  margin-bottom: 5px;
+}
+
+.stat-content p {
+  color: var(--gray);
+  font-size: 14px;
+}
+
+.upcoming-exams {
+  background: white;
+  padding: 30px;
+  border-radius: var(--border-radius);
+  box-shadow: var(--shadow);
+  margin-bottom: 30px;
+}
+
+.upcoming-exams h3 {
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.exam-list {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.exam-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 15px;
+  background: var(--gray-light);
+  border-radius: 10px;
+  transition: var(--transition);
+}
+
+.exam-item:hover {
+  background: #e5e7eb;
+}
+
+.exam-subject {
+  font-weight: 600;
+  font-size: 16px;
+}
+
+.exam-date {
+  color: var(--gray);
+  font-size: 14px;
+}
+
+.exam-days {
+  background: var(--danger);
+  color: white;
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* ===== PROFILE SECTION ===== */
+.profile-container {
+  display: flex;
+  gap: 30px;
+  flex-wrap: wrap;
+}
+
+.profile-card {
+  flex: 1;
+  min-width: 300px;
+  background: white;
+  padding: 30px;
+  border-radius: var(--border-radius);
+  box-shadow: var(--shadow);
+}
+
+.profile-header {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 30px;
+}
+
+.profile-avatar {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--primary), var(--primary-light));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 40px;
+  color: white;
+  font-weight: 600;
+}
+
+.profile-info h3 {
+  font-size: 24px;
+  margin-bottom: 5px;
+}
+
+.profile-info p {
+  color: var(--gray);
+}
+
+.form-group {
+  margin-bottom: 20px;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 500;
+}
+
+.form-control {
+  width: 100%;
+  padding: 12px 15px;
+  border-radius: 8px;
+  border: 1px solid #d1d5db;
+  font-size: 16px;
+  transition: var(--transition);
+}
+
+.form-control:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.1);
+}
+
+/* ===== BUDDY SECTION ===== */
+.chat-container {
+  display: flex;
+  flex-direction: column;
+  height: 600px;
+  background: white;
+  border-radius: var(--border-radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+.chat-header {
+  background: linear-gradient(90deg, var(--primary), var(--primary-dark));
+  color: white;
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.chat-header i {
+  font-size: 24px;
+}
+
+.chat-box {
+  flex: 1;
+  padding: 20px;
+  overflow-y: auto;
+  background: #f9fafb;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.message {
+  display: flex;
+  max-width: 80%;
+  animation: messageIn 0.3s ease;
+}
+
+@keyframes messageIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.user-message {
+  align-self: flex-end;
+}
+
+.user-message .message-content {
+  background: linear-gradient(90deg, var(--primary), var(--primary-light));
+  color: white;
+  border-radius: 18px 18px 0 18px;
+}
+
+.bot-message {
+  align-self: flex-start;
+}
+
+.bot-message .message-content {
+  background: white;
+  color: var(--dark);
+  border-radius: 18px 18px 18px 0;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+}
+
+.message-content {
+  padding: 12px 18px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.message-time {
+  font-size: 12px;
+  color: var(--gray);
+  margin-top: 5px;
+  text-align: right;
+}
+
+.chat-input-container {
+  display: flex;
+  padding: 20px;
+  border-top: 1px solid #e5e7eb;
+  gap: 10px;
+}
+
+.chat-input {
+  flex: 1;
+  padding: 15px;
+  border-radius: 30px;
+  border: 1px solid #d1d5db;
+  font-size: 16px;
+  transition: var(--transition);
+}
+
+.chat-input:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.1);
+}
+
+.chat-btn {
+  background: linear-gradient(90deg, var(--primary), var(--primary-dark));
+  color: white;
+  border: none;
+  border-radius: 50%;
+  width: 50px;
+  height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 20px;
+  transition: var(--transition);
+}
+
+.chat-btn:hover {
+  transform: scale(1.05);
+}
+
+/* ===== OTHER SECTIONS ===== */
+.exam-container, .notes-container, .timetable-container, .war-container, .offline-container {
+  background: white;
+  padding: 30px;
+  border-radius: var(--border-radius);
+  box-shadow: var(--shadow);
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 25px;
+}
+
+.section-header i {
+  font-size: 28px;
+  color: var(--primary);
+}
+
+.btn {
+  padding: 12px 24px;
+  border-radius: 8px;
+  border: none;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition);
+  font-size: 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-primary {
+  background: linear-gradient(90deg, var(--primary), var(--primary-dark));
+  color: white;
+}
+
+.btn-primary:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 20px rgba(124, 58, 237, 0.2);
+}
+
+.btn-secondary {
+  background: linear-gradient(90deg, var(--secondary), #059669);
+  color: white;
+}
+
+.btn-large {
+  padding: 15px 30px;
+  font-size: 18px;
+  border-radius: 12px;
+}
+
+.select-style {
+  width: 100%;
+  padding: 12px 15px;
+  border-radius: 8px;
+  border: 1px solid #d1d5db;
+  font-size: 16px;
+  margin-bottom: 20px;
+  background: white;
+  cursor: pointer;
+}
+
+.file-upload {
+  border: 2px dashed #d1d5db;
+  border-radius: 12px;
+  padding: 40px;
+  text-align: center;
+  margin-bottom: 20px;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.file-upload:hover {
+  border-color: var(--primary);
+  background: rgba(124, 58, 237, 0.05);
+}
+
+.file-upload i {
+  font-size: 48px;
+  color: var(--gray);
+  margin-bottom: 15px;
+}
+
+.timetable-list, .offline-list {
+  list-style: none;
+  padding: 0;
+}
+
+.timetable-list li, .offline-list li {
+  padding: 15px;
+  background: var(--gray-light);
+  margin-bottom: 10px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transition: var(--transition);
+}
+
+.timetable-list li:hover, .offline-list li:hover {
+  background: #e5e7eb;
+  transform: translateX(5px);
+}
+
+.timetable-list i, .offline-list i {
+  color: var(--primary);
+  margin-right: 10px;
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 1024px) {
+  .container {
+    flex-direction: column;
+  }
+  
+  .sidebar {
+    width: 100%;
+    height: auto;
+  }
+  
+  .sidebar-menu ul {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  
+  .sidebar-menu li {
+    flex: 1;
+    min-width: 150px;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 768px) {
+  .main {
+    padding: 15px;
+  }
+  
+  .header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 15px;
+  }
+  
+  .stats-cards {
+    grid-template-columns: 1fr;
+  }
+  
+  .profile-container {
+    flex-direction: column;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <h1><i class="fas fa-graduation-cap"></i> Study-Buddy</h1>
+    </div>
+    
+    <div class="sidebar-menu">
+      <ul>
+        <li onclick="showSection('home')">
+          <i class="fas fa-home"></i>
+          <span>Home</span>
+        </li>
+        
+        <li onclick="window.location.href='profile.html'">
+          <i class="fas fa-user"></i>
+          <span>Profile</span>
+        </li>
+        
+        <li onclick="window.location.href='buddy.html'">
+          <i class="fas fa-robot"></i>
+          <span>Learn With Buddy</span>
+        </li>
+        
+        <li onclick="window.location.href='exam.html'">
+          <i class="fas fa-file-alt"></i>
+          <span>Exam Mode</span>
+        </li>
+        
+        <li onclick="window.location.href='note.html'">
+          <i class="fas fa-sticky-note"></i>
+          <span>Note Analyzer</span>
+        </li>
+        
+        <li onclick="window.location.href='time.html'">
+          <i class="fas fa-calendar-alt"></i>
+          <span>Timetable</span>
+        </li>
+        
+        <li onclick="window.location.href='war.html'">
+          <i class="fas fa-fist-raised"></i>
+          <span>War Mode</span>
+        </li>
+        
+        <li onclick="showSection('offline')">
+          <i class="fas fa-book"></i>
+          <span>Study Material</span>
+        </li>
+      </ul>
+    </div>
+    
+    <div class="sidebar-footer">
+      © 2026 Study-Buddy
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <div class="main">
+    <div class="header">
+      <div class="header-left">
+        <h2 id="pageTitle">Welcome Back 👋</h2>
+        <p id="pageSubtitle">Track your progress and achieve your study goals</p>
+      </div>
+      <div class="header-right">
+        <div class="notification-bell" onclick="showNotifications()">
+          <i class="fas fa-bell"></i>
+          <span id="notificationCount" class="notification-count">0</span>
+        </div>
+        <div class="profile-pic">JS</div>
+      </div>
+    </div>
+
+    <!-- HOME SECTION -->
+    <div id="home" class="section active">
+      <div class="welcome-card">
+        <h3 id="welcomeName">Welcome back, John! 🎓</h3>
+        <p>You've completed 78% of your weekly goals. Keep up the momentum! "Consistency bana ke rakh bro 💪" - Study Buddy</p>
+      </div>
+      
+      <div class="stats-cards">
+        <div class="stat-card">
+          <div class="stat-icon">
+            <i class="fas fa-bullseye"></i>
+          </div>
+          <div class="stat-content">
+            <h4>Today's Goal</h4>
+            <p>2 Chapters + 1 Test</p>
+            <div class="progress" style="margin-top: 10px; height: 6px; background: #e5e7eb; border-radius: 3px;">
+              <div style="width: 60%; height: 100%; background: var(--primary); border-radius: 3px;"></div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="stat-card">
+          <div class="stat-icon">
+            <i class="fas fa-clock"></i>
+          </div>
+          <div class="stat-content">
+            <h4>Study Time Today</h4>
+            <p>2 Hours 15 Minutes</p>
+          </div>
+        </div>
+        
+        <div class="stat-card">
+          <div class="stat-icon">
+            <i class="fas fa-medal"></i>
+          </div>
+          <div class="stat-content">
+            <h4>Current Streak</h4>
+            <p>7 Days in a Row 🔥</p>
+          </div>
+        </div>
+        
+        <div class="stat-card">
+          <div class="stat-icon">
+            <i class="fas fa-trophy"></i>
+          </div>
+          <div class="stat-content">
+            <h4>Ranking</h4>
+            <p>Top 15% of Students</p>
+          </div>
+        </div>
+      </div>
+      
+      <div class="upcoming-exams">
+        <h3><i class="fas fa-calendar-day"></i> Upcoming Exams</h3>
+        <div class="exam-list" id="examList">
+          <!-- Exams will load dynamically here -->
+          <div class="exam-item">
+            <div>
+              <div class="exam-subject">Loading exams...</div>
+              <div class="exam-date">Please wait</div>
+            </div>
+            <div class="exam-days">--</div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- NEW: Assignments Section -->
+      <div class="upcoming-exams" style="margin-top: 30px;">
+        <h3><i class="fas fa-file-alt"></i> Recent Assignments</h3>
+        <div class="exam-list" id="assignmentList">
+          <!-- Assignments will load dynamically here -->
+          <div class="exam-item">
+            <div>
+              <div class="exam-subject">Loading assignments...</div>
+              <div class="exam-date">Please wait</div>
+            </div>
+            <div class="exam-days">--</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROFILE SECTION -->
+    <div id="profile" class="section">
+      <div class="profile-container">
+        <div class="profile-card">
+          <div class="profile-header">
+            <div class="profile-avatar" id="profileAvatar">JS</div>
+            <div class="profile-info">
+              <h3 id="profileName">John Smith</h3>
+              <p id="profileCourse">Computer Science Student</p>
+              <p><i class="fas fa-university"></i> <span id="profileCollege">State University of Technology</span></p>
+              <p style="margin-top: 5px; font-size: 14px; color: var(--gray);">
+                <i class="fas fa-id-card"></i> Student ID: <span id="profileStudentId">STU102</span>
+              </p>
+              <p style="font-size: 14px; color: var(--gray);">
+                <i class="fas fa-users"></i> Class: <span id="profileClass">SY-CS-A</span>
+              </p>
+            </div>
+          </div>
+          
+          <div class="form-group">
+            <label>Full Name</label>
+            <input type="text" class="form-control" id="inputName" value="John Smith">
+          </div>
+          
+          <div class="form-group">
+            <label>Email Address</label>
+            <input type="email" class="form-control" value="john.smith@example.com">
+          </div>
+          
+          <div class="form-group">
+            <label>College/University</label>
+            <input type="text" class="form-control" id="inputCollege" value="State University of Technology">
+          </div>
+          
+          <div class="form-group">
+            <label>Branch/Department</label>
+            <input type="text" class="form-control" id="inputBranch" value="Computer Science">
+          </div>
+          
+          <div class="form-group">
+            <label>Current Semester</label>
+            <select class="form-control" id="inputSemester">
+              <option>Semester 4</option>
+              <option selected>Semester 5</option>
+              <option>Semester 6</option>
+              <option>Semester 7</option>
+              <option>Semester 8</option>
+            </select>
+          </div>
+          
+          <button class="btn btn-primary" style="width: 100%;" onclick="saveProfile()">
+            <i class="fas fa-save"></i> Save Profile
+          </button>
+        </div>
+        
+        <div class="profile-card">
+          <h3 style="margin-bottom: 20px;">Study Statistics</h3>
+          
+          <div class="stat-card" style="margin-bottom: 15px;">
+            <div class="stat-icon" style="width: 50px; height: 50px;">
+              <i class="fas fa-book"></i>
+            </div>
+            <div class="stat-content">
+              <h4>Subjects Mastered</h4>
+              <p>8 out of 12</p>
+            </div>
+          </div>
+          
+          <div class="stat-card" style="margin-bottom: 15px;">
+            <div class="stat-icon" style="width: 50px; height: 50px; background: linear-gradient(135deg, var(--secondary), #34d399);">
+              <i class="fas fa-check-circle"></i>
+            </div>
+            <div class="stat-content">
+              <h4>Tests Completed</h4>
+              <p>42 Tests</p>
+            </div>
+          </div>
+          
+          <div class="stat-card" style="margin-bottom: 15px;">
+            <div class="stat-icon" style="width: 50px; height: 50px; background: linear-gradient(135deg, var(--warning), #fbbf24);">
+              <i class="fas fa-clock"></i>
+            </div>
+            <div class="stat-content">
+              <h4>Total Study Time</h4>
+              <p>156 Hours</p>
+            </div>
+          </div>
+          
+          <div class="stat-card" style="margin-bottom: 15px;">
+            <div class="stat-icon" style="width: 50px; height: 50px; background: linear-gradient(135deg, var(--info), #60a5fa);">
+              <i class="fas fa-chart-line"></i>
+            </div>
+            <div class="stat-content">
+              <h4>Average Score</h4>
+              <p>84%</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LEARN WITH BUDDY -->
+    <div id="buddy" class="section">
+      <div class="chat-container">
+        <div class="chat-header">
+          <i class="fas fa-robot"></i>
+          <h3>Learn With Buddy</h3>
+        </div>
+        
+        <div class="chat-box" id="chatBox">
+          <div class="message bot-message">
+            <div class="message-content">
+              Hello! I'm your Study Buddy 🤖. I'm here to help you with any questions you have about your subjects. What would you like to learn today?
+              <div class="message-time">10:00 AM</div>
+            </div>
+          </div>
+          
+          <div class="message user-message">
+            <div class="message-content">
+              Can you explain DBMS normalization?
+              <div class="message-time">10:02 AM</div>
+            </div>
+          </div>
+          
+          <div class="message bot-message">
+            <div class="message-content">
+              Sure! Normalization is the process of organizing data in a database to reduce redundancy and improve data integrity. It involves dividing large tables into smaller ones and defining relationships between them.
+              <div class="message-time">10:03 AM</div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="chat-input-container">
+          <input type="text" class="chat-input" id="userMsg" placeholder="Type your question here...">
+          <button class="chat-btn" onclick="sendMsg()">
+            <i class="fas fa-paper-plane"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- EXAM MODE -->
+    <div id="exam" class="section">
+      <div class="exam-container">
+        <div class="section-header">
+          <i class="fas fa-file-alt"></i>
+          <h3>Exam Mode</h3>
+        </div>
+        
+        <p style="margin-bottom: 20px; color: var(--gray);">Test your knowledge with different types of exams. Choose the exam type below.</p>
+        
+        <select class="select-style">
+          <option>MCQ Test (Multiple Choice Questions)</option>
+          <option>Theory Test (Long Answer Questions)</option>
+          <option>Mixed Test (MCQ + Theory)</option>
+          <option>Timed Test (Race Against Clock)</option>
+        </select>
+        
+        <div style="margin-bottom: 20px;">
+          <h4 style="margin-bottom: 10px;">Select Subject</h4>
+          <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <button class="btn" style="background: #e0e7ff; color: var(--primary);">DBMS</button>
+            <button class="btn" style="background: #e0e7ff; color: var(--primary);">OS</button>
+            <button class="btn" style="background: #e0e7ff; color: var(--primary);">CN</button>
+            <button class="btn" style="background: #e0e7ff; color: var(--primary);">DSA</button>
+            <button class="btn" style="background: #e0e7ff; color: var(--primary);">OOP</button>
+          </div>
+        </div>
+        
+        <div style="margin-bottom: 30px;">
+          <h4 style="margin-bottom: 10px;">Test Duration</h4>
+          <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <button class="btn" style="background: #f3f4f6; color: var(--dark);">15 Min</button>
+            <button class="btn" style="background: #f3f4f6; color: var(--dark);">30 Min</button>
+            <button class="btn" style="background: var(--primary); color: white;">60 Min</button>
+            <button class="btn" style="background: #f3f4f6; color: var(--dark);">Custom</button>
+          </div>
+        </div>
+        
+        <button class="btn btn-primary btn-large" style="width: 100%;">
+          <i class="fas fa-play-circle"></i> Start Exam
+        </button>
+      </div>
+    </div>
+
+    <!-- NOTE ANALYZER -->
+    <div id="notes" class="section">
+      <div class="notes-container">
+        <div class="section-header">
+          <i class="fas fa-sticky-note"></i>
+          <h3>Note Analyzer</h3>
+        </div>
+        
+        <p style="margin-bottom: 20px; color: var(--gray);">Upload your notes and get AI-powered analysis, summaries, and key points extraction.</p>
+        
+        <div class="file-upload" onclick="document.getElementById('fileInput').click()">
+          <i class="fas fa-cloud-upload-alt"></i>
+          <h4>Upload Your Notes</h4>
+          <p>Drag & drop files or click to browse</p>
+          <p style="font-size: 14px; margin-top: 10px;">Supports: PDF, DOC, TXT, Images</p>
+          <input type="file" id="fileInput" style="display: none;">
+        </div>
+        
+        <div style="margin-bottom: 20px;">
+          <h4 style="margin-bottom: 10px;">Analysis Options</h4>
+          <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <button class="btn" style="background: #e0e7ff; color: var(--primary);">Extract Key Points</button>
+            <button class="btn" style="background: #e0e7ff; color: var(--primary);">Generate Summary</button>
+            <button class="btn" style="background: #e0e7ff; color: var(--primary);">Create Flashcards</button>
+            <button class="btn" style="background: #e0e7ff; color: var(--primary);">Find Weak Areas</button>
+          </div>
+        </div>
+        
+        <button class="btn btn-primary btn-large" style="width: 100%;">
+          <i class="fas fa-magic"></i> Analyze Notes
+        </button>
+      </div>
+    </div>
+
+    <!-- TIMETABLE -->
+    <div id="timetable" class="section">
+      <div class="timetable-container">
+        <div class="section-header">
+          <i class="fas fa-calendar-alt"></i>
+          <h3>AI Timetable</h3>
+        </div>
+        
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+          <h4>Today's Plan - May 10, 2026</h4>
+          <button class="btn" style="background: #f3f4f6;">
+            <i class="fas fa-calendar-plus"></i> Generate New
+          </button>
+        </div>
+        
+        <ul class="timetable-list">
+          <li>
+            <div>
+              <i class="fas fa-database"></i>
+              <span style="font-weight: 600;">DBMS</span> - Chapter 5: Normalization
+            </div>
+            <div style="color: var(--primary); font-weight: 600;">1 Hour</div>
+          </li>
+          <li>
+            <div>
+              <i class="fas fa-desktop"></i>
+              <span style="font-weight: 600;">Operating Systems</span> - Memory Management
+            </div>
+            <div style="color: var(--primary); font-weight: 600;">45 Min</div>
+          </li>
+          <li>
+            <div>
+              <i class="fas fa-network-wired"></i>
+              <span style="font-weight: 600;">Computer Networks</span> - TCP/IP Model Revision
+            </div>
+            <div style="color: var(--primary); font-weight: 600;">30 Min</div>
+          </li>
+          <li>
+            <div>
+              <i class="fas fa-clipboard-check"></i>
+              <span style="font-weight: 600;">Mock Test</span> - DBMS Quick Quiz
+            </div>
+            <div style="color: var(--primary); font-weight: 600;">20 Min</div>
+          </li>
+          <li>
+            <div>
+              <i class="fas fa-book"></i>
+              <span style="font-weight: 600;">Revision</span> - Yesterday's Topics
+            </div>
+            <div style="color: var(--primary); font-weight: 600;">25 Min</div>
+          </li>
+        </ul>
+        
+        <div style="margin-top: 30px; padding: 20px; background: #f0f9ff; border-radius: 10px;">
+          <h4 style="margin-bottom: 10px; color: var(--info);"><i class="fas fa-lightbulb"></i> AI Recommendation</h4>
+          <p>Based on your performance, focus more on DBMS normalization concepts today. You scored 65% on related questions in your last test.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- WAR MODE -->
+    <div id="war" class="section">
+      <div class="war-container">
+        <div class="section-header">
+          <i class="fas fa-fist-raised"></i>
+          <h3>War Mode ⚔️</h3>
+        </div>
+        
+        <p style="margin-bottom: 20px; color: var(--gray);">Challenge other students in real-time quiz battles. Test your knowledge and climb the leaderboard!</p>
+        
+        <div style="background: linear-gradient(135deg, #1f2937, #374151); color: white; padding: 30px; border-radius: 15px; margin-bottom: 30px; text-align: center;">
+          <h2 style="margin-bottom: 15px; color: white;">Daily Quiz Battle</h2>
+          <p style="margin-bottom: 20px; opacity: 0.9;">Next battle starts in: <span style="color: #fbbf24; font-weight: 600;">15:32</span></p>
+          <button class="btn btn-primary btn-large" style="background: linear-gradient(90deg, #f59e0b, #d97706);">
+            <i class="fas fa-play-circle"></i> Join Waiting Room
+          </button>
+        </div>
+        
+        <div style="display: flex; flex-wrap: wrap; gap: 20px; margin-bottom: 30px;">
+          <div style="flex: 1; min-width: 200px; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
+            <h4 style="margin-bottom: 10px;"><i class="fas fa-trophy" style="color: #fbbf24;"></i> Your Rank</h4>
+            <p style="font-size: 32px; font-weight: 700; color: var(--primary);">#42</p>
+            <p style="color: var(--gray); font-size: 14px;">Top 15% of players</p>
+          </div>
+          
+          <div style="flex: 1; min-width: 200px; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
+            <h4 style="margin-bottom: 10px;"><i class="fas fa-medal" style="color: #10b981;"></i> Wins</h4>
+            <p style="font-size: 32px; font-weight: 700; color: var(--secondary);">18</p>
+            <p style="color: var(--gray); font-size: 14px;">Out of 32 battles</p>
+          </div>
+          
+          <div style="flex: 1; min-width: 200px; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
+            <h4 style="margin-bottom: 10px;"><i class="fas fa-bolt" style="color: #ef4444;"></i> Streak</h4>
+            <p style="font-size: 32px; font-weight: 700; color: var(--danger);">5</p>
+            <p style="color: var(--gray); font-size: 14px;">Consecutive wins</p>
+          </div>
+        </div>
+        
+        <button class="btn btn-primary btn-large" style="width: 100%;">
+          <i class="fas fa-gamepad"></i> Start Practice Battle
+        </button>
+      </div>
+    </div>
+
+    <!-- OFFLINE MATERIAL -->
+    <div id="offline" class="section">
+      <div class="offline-container">
+        <div class="section-header">
+          <i class="fas fa-book"></i>
+          <h3>Study Material</h3>
+        </div>
+        
+        <p style="margin-bottom: 20px; color: var(--gray);">Access offline study materials for all your subjects. Download and study anytime, anywhere.</p>
+        
+        <div style="margin-bottom: 30px;">
+          <h4 style="margin-bottom: 15px;">Recently Added</h4>
+          <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+            <div style="flex: 1; min-width: 200px; background: linear-gradient(135deg, #e0e7ff, #c7d2fe); padding: 20px; border-radius: 10px;">
+              <i class="fas fa-file-pdf" style="font-size: 32px; color: var(--primary); margin-bottom: 15px;"></i>
+              <h4>DBMS Complete Notes</h4>
+              <p style="font-size: 14px; color: var(--gray);">Updated: 2 days ago</p>
+              <button class="btn" style="margin-top: 15px; width: 100%; background: white; color: var(--primary);">
+                <i class="fas fa-download"></i> Download
+              </button>
+            </div>
+            
+            <div style="flex: 1; min-width: 200px; background: linear-gradient(135deg, #d1fae5, #a7f3d0); padding: 20px; border-radius: 10px;">
+              <i class="fas fa-file-alt" style="font-size: 32px; color: var(--secondary); margin-bottom: 15px;"></i>
+              <h4>OS Previous Papers</h4>
+              <p style="font-size: 14px; color: var(--gray);">2018-2025</p>
+              <button class="btn" style="margin-top: 15px; width: 100%; background: white; color: var(--secondary);">
+                <i class="fas fa-download"></i> Download
+              </button>
+            </div>
+            
+            <div style="flex: 1; min-width: 200px; background: linear-gradient(135deg, #fef3c7, #fde68a); padding: 20px; border-radius: 10px;">
+              <i class="fas fa-file-contract" style="font-size: 32px; color: var(--warning); margin-bottom: 15px;"></i>
+              <h4>CN Important Questions</h4>
+              <p style="font-size: 14px; color: var(--gray);">With solutions</p>
+              <button class="btn" style="margin-top: 15px; width: 100%; background: white; color: var(--warning);">
+                <i class="fas fa-download"></i> Download
+              </button>
+            </div>
+          </div>
+        </div>
+        
+        <h4 style="margin-bottom: 15px;">All Materials</h4>
+        <ul class="offline-list">
+          <li>
+            <div>
+              <i class="fas fa-file-pdf"></i>
+              DBMS Notes (PDF) - Complete Syllabus
+            </div>
+            <div>
+              <span style="color: var(--gray); font-size: 14px;">24 MB</span>
+              <i class="fas fa-download" style="margin-left: 15px; cursor: pointer;"></i>
+            </div>
+          </li>
+          <li>
+            <div>
+              <i class="fas fa-file-alt"></i>
+              OS Previous Papers (2018-2025)
+            </div>
+            <div>
+              <span style="color: var(--gray); font-size: 14px;">18 MB</span>
+              <i class="fas fa-download" style="margin-left: 15px; cursor: pointer;"></i>
+            </div>
+          </li>
+          <li>
+            <div>
+              <i class="fas fa-file-contract"></i>
+              CN Important Questions with Solutions
+            </div>
+            <div>
+              <span style="color: var(--gray); font-size: 14px;">12 MB</span>
+              <i class="fas fa-download" style="margin-left: 15px; cursor: pointer;"></i>
+            </div>
+          </li>
+          <li>
+            <div>
+              <i class="fas fa-file-code"></i>
+              DSA Algorithms Handbook
+            </div>
+            <div>
+              <span style="color: var(--gray); font-size: 14px;">32 MB</span>
+              <i class="fas fa-download" style="margin-left: 15px; cursor: pointer;"></i>
+            </div>
+          </li>
+          <li>
+            <div>
+              <i class="fas fa-file-excel"></i>
+              OOP Programming Exercises
+            </div>
+            <div>
+              <span style="color: var(--gray); font-size: 14px;">15 MB</span>
+              <i class="fas fa-download" style="margin-left: 15px; cursor: pointer;"></i>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============== STEP 1: STUDENT INFO FIX ==============
+
+// 🔴 Helper function to get student data
+function getStudent() {
+  return JSON.parse(localStorage.getItem("student")) || getDefaultStudent();
+}
+
+// 🔴 Helper function to set student data
+function setStudent(studentData) {
+  localStorage.setItem("student", JSON.stringify(studentData));
+}
+
+// 🔴 Default student data (for demo/testing)
+function getDefaultStudent() {
+  const defaultStudent = {
+    studentId: "STU102",
+    name: "John Smith",
+    classId: "SY-CS-A",
+    collegeId: "COLL01",
+    collegeName: "State University of Technology",
+    branch: "Computer Science",
+    semester: "Semester 5",
+    email: "john.smith@example.com"
+  };
+  setStudent(defaultStudent);
+  return defaultStudent;
+}
+
+// 🔴 Initialize student data
+function initStudentData() {
+  const student = getStudent();
+  
+  // Update welcome message
+  document.getElementById('welcomeName').textContent = `Welcome back, ${student.name.split(' ')[0]}! 🎓`;
+  
+  // Update profile section
+  document.getElementById('profileName').textContent = student.name;
+  document.getElementById('profileStudentId').textContent = student.studentId;
+  document.getElementById('profileClass').textContent = student.classId;
+  document.getElementById('profileCollege').textContent = student.collegeName;
+  document.getElementById('profileCourse').textContent = student.branch + " Student";
+  
+  // Update profile avatar
+  const initials = student.name.split(' ').map(n => n[0]).join('').toUpperCase();
+  document.getElementById('profileAvatar').textContent = initials;
+  document.querySelector('.profile-pic').textContent = initials;
+  
+  // Update profile form
+  document.getElementById('inputName').value = student.name;
+  document.getElementById('inputCollege').value = student.collegeName;
+  document.getElementById('inputBranch').value = student.branch;
+  document.getElementById('inputSemester').value = student.semester;
+}
+
+// 🔴 Save profile function
+function saveProfile() {
+  const student = getStudent();
+  
+  // Update student data from form
+  student.name = document.getElementById('inputName').value;
+  student.collegeName = document.getElementById('inputCollege').value;
+  student.branch = document.getElementById('inputBranch').value;
+  student.semester = document.getElementById('inputSemester').value;
+  
+  // Save to localStorage
+  setStudent(student);
+  
+  // Update UI
+  initStudentData();
+  
+  // Show success message
+  alert('Profile saved successfully!');
+}
+
+// ============== STEP 2: EXAMS – TEACHER → STUDENT ==============
+
+// 🔴 Load upcoming exams from server
+async function loadUpcomingExams() {
+  try {
+    const student = getStudent();
+    
+    // ✅ Correct API call with classId and collegeId
+    const response = await fetch(`http://localhost:3000/api/tests?classId=${student.classId}&collegeId=${student.collegeId}`);
+    const exams = await response.json();
+    
+    const examList = document.getElementById('examList');
+    examList.innerHTML = '';
+    
+    if (exams.length === 0) {
+      examList.innerHTML = `
+        <div class="exam-item">
+          <div>
+            <div class="exam-subject">No upcoming exams</div>
+            <div class="exam-date">All clear for now!</div>
+          </div>
+          <div class="exam-days" style="background: #10b981;">✓</div>
+        </div>
+      `;
+      return;
+    }
+    
+    exams.forEach(exam => {
+      const examDate = new Date(exam.dateTime);
+      const daysLeft = Math.ceil((examDate - new Date()) / (1000 * 60 * 60 * 24));
+      
+      const examItem = document.createElement('div');
+      examItem.className = 'exam-item';
+      examItem.innerHTML = `
+        <div>
+          <div class="exam-subject">${exam.subject} - ${exam.name}</div>
+          <div class="exam-date">${examDate.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</div>
+          <div style="font-size: 13px; color: #6b7280; margin-top: 4px;">Duration: ${exam.duration} | Marks: ${exam.marks}</div>
+        </div>
+        <div class="exam-days" style="background: ${daysLeft < 3 ? '#ef4444' : '#3b82f6'}">
+          ${daysLeft > 0 ? daysLeft + ' Days' : 'Today'}
+        </div>
+      `;
+      examList.appendChild(examItem);
+    });
+  } catch (error) {
+    console.error('Error loading exams:', error);
+    document.getElementById('examList').innerHTML = `
+      <div class="exam-item">
+        <div>
+          <div class="exam-subject">Connection Error</div>
+          <div class="exam-date">Cannot load exams</div>
+        </div>
+        <div class="exam-days" style="background: #9ca3af;">!</div>
+      </div>
+    `;
+  }
+}
+
+// ============== STEP 3: ASSIGNMENTS – REAL FIX ==============
+
+// 🔴 Load assignments from server
+async function loadAssignments() {
+  try {
+    const student = getStudent();
+    
+    // ✅ Correct API call with classId and collegeId
+    const response = await fetch(`http://localhost:3000/api/assignments?classId=${student.classId}&collegeId=${student.collegeId}`);
+    const assignments = await response.json();
+    
+    const assignmentList = document.getElementById('assignmentList');
+    assignmentList.innerHTML = '';
+    
+    if (assignments.length === 0) {
+      assignmentList.innerHTML = `
+        <div class="exam-item">
+          <div>
+            <div class="exam-subject">No pending assignments</div>
+            <div class="exam-date">Great job!</div>
+          </div>
+          <div class="exam-days" style="background: #10b981;">✓</div>
+        </div>
+      `;
+      return;
+    }
+    
+    assignments.forEach(assignment => {
+      const dueDate = new Date(assignment.dueDate);
+      const daysLeft = Math.ceil((dueDate - new Date()) / (1000 * 60 * 60 * 24));
+      
+      const assignmentItem = document.createElement('div');
+      assignmentItem.className = 'exam-item';
+      assignmentItem.innerHTML = `
+        <div>
+          <div class="exam-subject">${assignment.subject} - ${assignment.title}</div>
+          <div class="exam-date">Due: ${dueDate.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</div>
+          <div style="font-size: 13px; color: #6b7280; margin-top: 4px;">
+            ${assignment.instructions && assignment.instructions.length > 50 ? 
+              assignment.instructions.substring(0, 50) + '...' : 
+              assignment.instructions || 'No instructions'}
+          </div>
+        </div>
+        <div class="exam-days" style="background: ${daysLeft < 3 ? '#ef4444' : daysLeft < 7 ? '#f59e0b' : '#10b981'}">
+          ${daysLeft > 0 ? daysLeft + ' Days' : 'Today'}
+        </div>
+      `;
+      assignmentList.appendChild(assignmentItem);
+    });
+  } catch (error) {
+    console.error('Error loading assignments:', error);
+    document.getElementById('assignmentList').innerHTML = `
+      <div class="exam-item">
+        <div>
+          <div class="exam-subject">Connection Error</div>
+          <div class="exam-date">Cannot load assignments</div>
+        </div>
+        <div class="exam-days" style="background: #9ca3af;">!</div>
+      </div>
+    `;
+  }
+}
+
+// ============== STEP 4: NOTIFICATIONS ==============
+
+// 🔴 Load notifications from server
+async function loadNotifications() {
+  try {
+    const student = getStudent();
+    
+    // ✅ Correct API call with classId and collegeId
+    const response = await fetch(`http://localhost:3000/api/notices?classId=${student.classId}&collegeId=${student.collegeId}`);
+    const notices = await response.json();
+    
+    // ✅ Update notification count with badge color logic
+    const notificationCount = document.getElementById('notificationCount');
+    notificationCount.textContent = notices.length;
+    notificationCount.style.background = notices.length > 0 ? '#ef4444' : '#10b981';
+    
+    // Store notices for display
+    window.notices = notices;
+  } catch (error) {
+    console.error('Error loading notifications:', error);
+    document.getElementById('notificationCount').textContent = '0';
+    document.getElementById('notificationCount').style.background = '#10b981';
+  }
+}
+
+// 🔴 Show notifications in alert
+function showNotifications() {
+  if (!window.notices || window.notices.length === 0) {
+    alert('📢 No new notifications');
+    return;
+  }
+  
+  let notificationText = '📢 Recent Notices from Teacher:\n\n';
+  window.notices.forEach((notice, index) => {
+    const date = new Date(notice.timestamp).toLocaleDateString();
+    notificationText += `${index + 1}. ${notice.message}\n`;
+    notificationText += `   📚 Subject: ${notice.subject || 'General'}\n`;
+    notificationText += `   📅 Date: ${date}\n\n`;
+  });
+  
+  alert(notificationText);
+}
+
+// ============== REST OF THE FUNCTIONS (UNCHANGED) ==============
+
+// Page titles for each section
+const pageTitles = {
+  'home': 'Welcome Back 👋',
+  'profile': 'Student Profile',
+  'buddy': 'Learn With Buddy',
+  'exam': 'Exam Mode',
+  'notes': 'Note Analyzer',
+  'timetable': 'AI Timetable',
+  'war': 'War Mode ⚔️',
+  'offline': 'Study Material'
+};
+
+const pageSubtitles = {
+  'home': 'Track your progress and achieve your study goals',
+  'profile': 'Manage your account and view statistics',
+  'buddy': 'Ask questions and get AI-powered explanations',
+  'exam': 'Test your knowledge with various exam types',
+  'notes': 'Upload and analyze your study notes',
+  'timetable': 'Follow your personalized study schedule',
+  'war': 'Challenge others in quiz battles',
+  'offline': 'Access offline study materials'
+};
+
+function showSection(id) {
+  // Hide all sections
+  document.querySelectorAll('.section').forEach(sec => {
+    sec.classList.remove('active');
+  });
+  
+  // Show selected section
+  document.getElementById(id).classList.add('active');
+  
+  // Update active menu item
+  document.querySelectorAll('.sidebar-menu li').forEach(li => {
+    li.classList.remove('active');
+  });
+  
+  event.currentTarget.classList.add('active');
+  
+  // Update page title and subtitle
+  document.getElementById('pageTitle').textContent = pageTitles[id];
+  document.getElementById('pageSubtitle').textContent = pageSubtitles[id];
+}
+
+function sendMsg() {
+  const input = document.getElementById('userMsg');
+  const chat = document.getElementById('chatBox');
+  
+  if (input.value.trim() === '') return;
+  
+  // Add user message
+  const userMessage = document.createElement('div');
+  userMessage.className = 'message user-message';
+  userMessage.innerHTML = `
+    <div class="message-content">
+      ${input.value}
+      <div class="message-time">${getCurrentTime()}</div>
+    </div>
+  `;
+  chat.appendChild(userMessage);
+  
+  // Clear input
+  const userText = input.value;
+  input.value = '';
+  
+  // Add typing indicator
+  const typingIndicator = document.createElement('div');
+  typingIndicator.className = 'message bot-message';
+  typingIndicator.id = 'typingIndicator';
+  typingIndicator.innerHTML = `
+    <div class="message-content">
+      <i class="fas fa-ellipsis-h"></i>
+    </div>
+  `;
+  chat.appendChild(typingIndicator);
+  
+  // Scroll to bottom
+  chat.scrollTop = chat.scrollHeight;
+  
+  // Simulate AI response after delay
+  setTimeout(() => {
+    // Remove typing indicator
+    document.getElementById('typingIndicator').remove();
+    
+    // Add bot response
+    const botMessage = document.createElement('div');
+    botMessage.className = 'message bot-message';
+    
+    // Simple response logic
+    let response = "I understand your question about \"" + userText + "\". Let me explain this concept in detail...";
+    
+    // Check for specific keywords
+    const lowerText = userText.toLowerCase();
+    if (lowerText.includes('dbms') || lowerText.includes('database')) {
+      response = "Database Management Systems involve organizing and managing data efficiently. Key concepts include normalization, SQL, transactions, and indexing. Would you like me to explain a specific topic?";
+    } else if (lowerText.includes('os') || lowerText.includes('operating system')) {
+      response = "Operating Systems manage hardware and software resources. Important topics are process management, memory allocation, file systems, and synchronization. Which area would you like to focus on?";
+    } else if (lowerText.includes('normalization')) {
+      response = "Normalization is a process in DBMS to minimize redundancy and dependency by organizing fields and table relationships. It involves various normal forms (1NF, 2NF, 3NF, BCNF). Would you like me to explain a specific normal form?";
+    }
+    
+    botMessage.innerHTML = `
+      <div class="message-content">
+        ${response}
+        <div class="message-time">${getCurrentTime()}</div>
+      </div>
+    `;
+    chat.appendChild(botMessage);
+    
+    // Scroll to bottom again
+    chat.scrollTop = chat.scrollHeight;
+  }, 1500);
+}
+
+function getCurrentTime() {
+  const now = new Date();
+  return now.getHours().toString().padStart(2, '0') + ':' + 
+         now.getMinutes().toString().padStart(2, '0');
+}
+
+// Allow sending message with Enter key
+document.getElementById('userMsg').addEventListener('keypress', function(e) {
+  if (e.key === 'Enter') {
+    sendMsg();
+  }
+});
+
+// ============== STEP 5: REAL-TIME FEEL (OPTIONAL BUT COOL) ==============
+
+// Initialize with home section active
+document.addEventListener('DOMContentLoaded', function() {
+  // Set initial active state
+  const homeItem = document.querySelector('.sidebar-menu li:first-child');
+  homeItem.classList.add('active');
+  
+  // Initialize student data
+  initStudentData();
+  
+  // Load dynamic data
+  loadUpcomingExams();
+  loadAssignments();
+  loadNotifications();
+  
+  // ✅ Auto refresh every 30 seconds
+  setInterval(() => {
+    loadUpcomingExams();
+    loadAssignments();
+    loadNotifications();
+  }, 30000);
+});
+</script>
+
+</body>
+</html>

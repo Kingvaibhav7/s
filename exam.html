@@ -1,0 +1,2067 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>AI Online Exam Generator</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- PDF.js for PDF preview -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.min.js"></script>
+  <!-- Chart.js for analytics -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  
+  <style>
+    :root {
+      --primary: #4361ee;
+      --primary-dark: #3a56d4;
+      --secondary: #7209b7;
+      --light: #f8f9fa;
+      --dark: #212529;
+      --success: #4cc9f0;
+      --warning: #f72585;
+      --timer-red: #e63946;
+      --border-radius: 12px;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+      --transition: all 0.3s ease;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+      color: var(--dark);
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1300px;
+      margin: 0 auto;
+      background: white;
+      border-radius: var(--border-radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .header {
+      background: linear-gradient(to right, var(--primary), var(--secondary));
+      color: white;
+      padding: 30px;
+      text-align: center;
+    }
+
+    .tabs {
+  grid-column: 1 / -1;   /* ⭐ MOST IMPORTANT LINE */
+  display: flex;
+  gap: 10px;
+}
+
+    .header h1 {
+      font-size: 2.5rem;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 15px;
+    }
+
+    .header p {
+      opacity: 0.9;
+      font-size: 1.1rem;
+    }
+
+    .main-content {
+      padding: 30px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 30px;
+    }
+
+    @media (max-width: 900px) {
+      .main-content {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .input-section {
+      margin-bottom: 30px;
+    }
+
+    .input-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+
+    .input-header h2 {
+      color: var(--primary);
+      font-size: 1.5rem;
+    }
+
+    .char-count {
+      color: #6c757d;
+      font-size: 0.9rem;
+    }
+
+    /* File Upload Styles */
+    .upload-section {
+      margin-bottom: 25px;
+    }
+
+    .upload-area {
+      border: 3px dashed #dee2e6;
+      border-radius: var(--border-radius);
+      padding: 40px 20px;
+      text-align: center;
+      transition: var(--transition);
+      cursor: pointer;
+      background: #f8f9fa;
+    }
+
+    .upload-area:hover {
+      border-color: var(--primary);
+      background: #f0f7ff;
+    }
+
+    .upload-area.drag-over {
+      border-color: var(--secondary);
+      background: #f8f0ff;
+    }
+
+    .upload-icon {
+      font-size: 3rem;
+      color: var(--primary);
+      margin-bottom: 15px;
+    }
+
+    .upload-text {
+      margin-bottom: 10px;
+      font-size: 1.1rem;
+    }
+
+    .upload-formats {
+      color: #6c757d;
+      font-size: 0.9rem;
+      margin-bottom: 15px;
+    }
+
+    .btn-upload {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: var(--transition);
+      font-weight: 500;
+    }
+
+    .btn-upload:hover {
+      background: var(--primary-dark);
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    /* Uploaded Files List */
+    .uploaded-files {
+      margin-top: 20px;
+    }
+
+    .uploaded-files h3 {
+      color: var(--primary);
+      margin-bottom: 15px;
+      font-size: 1.2rem;
+    }
+
+    .file-list {
+      list-style: none;
+    }
+
+    .file-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 15px;
+      background: #f8f9fa;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      border-left: 4px solid var(--primary);
+    }
+
+    .file-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .file-icon {
+      font-size: 1.5rem;
+      color: var(--primary);
+    }
+
+    .file-details {
+      flex: 1;
+    }
+
+    .file-name {
+      font-weight: 500;
+      margin-bottom: 3px;
+    }
+
+    .file-size {
+      color: #6c757d;
+      font-size: 0.85rem;
+    }
+
+    .file-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-action {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: #6c757d;
+      transition: var(--transition);
+      padding: 5px;
+      border-radius: 4px;
+    }
+
+    .btn-action:hover {
+      color: var(--primary);
+      background: rgba(67, 97, 238, 0.1);
+    }
+
+    .btn-extract {
+      background: var(--secondary);
+      color: white;
+      border: none;
+      padding: 8px 15px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: var(--transition);
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .btn-extract:hover {
+      background: #5e08a0;
+    }
+
+    .btn-extract:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    /* Textarea Styles */
+    .textarea-wrapper {
+      position: relative;
+      border-radius: var(--border-radius);
+      overflow: hidden;
+      border: 2px solid #e9ecef;
+      transition: var(--transition);
+      margin-bottom: 20px;
+    }
+
+    .textarea-wrapper:focus-within {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.1);
+    }
+
+    textarea {
+      width: 100%;
+      height: 300px;
+      padding: 20px;
+      font-size: 16px;
+      border: none;
+      resize: vertical;
+      font-family: inherit;
+      background: #f8f9fa;
+    }
+
+    textarea:focus {
+      outline: none;
+      background: white;
+    }
+
+    .textarea-footer {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 15px;
+      background: #f8f9fa;
+      border-top: 1px solid #e9ecef;
+      font-size: 0.85rem;
+      color: #6c757d;
+    }
+
+    /* Preview Modal */
+    .preview-modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.8);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .preview-modal.active {
+      display: flex;
+    }
+
+    .preview-content {
+      background: white;
+      border-radius: var(--border-radius);
+      width: 90%;
+      max-width: 1000px;
+      max-height: 90vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .preview-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px;
+      background: var(--primary);
+      color: white;
+    }
+
+    .preview-body {
+      flex: 1;
+      overflow: auto;
+      padding: 20px;
+    }
+
+    .btn-close {
+      background: none;
+      border: none;
+      color: white;
+      font-size: 1.5rem;
+      cursor: pointer;
+    }
+
+    #pdf-preview {
+      width: 100%;
+      min-height: 500px;
+      border: 1px solid #dee2e6;
+    }
+
+    .preview-text {
+      white-space: pre-wrap;
+      font-family: 'Courier New', monospace;
+      background: #f8f9fa;
+      padding: 20px;
+      border-radius: 8px;
+      max-height: 500px;
+      overflow-y: auto;
+    }
+
+    /* Timer Section */
+    .timer-section {
+      background: linear-gradient(to right, var(--primary), var(--secondary));
+      color: white;
+      padding: 20px;
+      border-radius: var(--border-radius);
+      margin-bottom: 30px;
+      display: none;
+      grid-column: 1 / -1;
+    }
+
+    .timer-section.active {
+      display: block;
+    }
+
+    .timer-container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+
+    .timer-display {
+      font-size: 2.5rem;
+      font-weight: 700;
+      font-family: 'Courier New', monospace;
+      background: rgba(255, 255, 255, 0.1);
+      padding: 10px 20px;
+      border-radius: 10px;
+      text-align: center;
+    }
+
+    .timer-warning {
+      color: #ffd166;
+    }
+
+    .timer-critical {
+      color: var(--timer-red);
+      animation: pulse 1s infinite;
+    }
+
+    @keyframes pulse {
+      0% { opacity: 1; }
+      50% { opacity: 0.7; }
+      100% { opacity: 1; }
+    }
+
+    .timer-controls {
+      display: flex;
+      gap: 10px;
+    }
+
+    .timer-progress {
+      width: 100%;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 4px;
+      margin-top: 15px;
+      overflow: hidden;
+    }
+
+    .timer-progress-bar {
+      height: 100%;
+      background: white;
+      width: 100%;
+      transition: width 1s linear;
+    }
+
+    /* Controls */
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+      margin-bottom: 30px;
+      grid-column: 1 / -1;
+    }
+
+    .control-group {
+      flex: 1;
+      min-width: 200px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 500;
+      color: var(--dark);
+    }
+
+    select, input {
+      width: 100%;
+      padding: 12px 15px;
+      border-radius: 8px;
+      border: 1px solid #dee2e6;
+      font-family: inherit;
+      font-size: 16px;
+      background: white;
+      transition: var(--transition);
+    }
+
+    select:focus, input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.1);
+    }
+
+    .btn-generate {
+      background: linear-gradient(to right, var(--primary), var(--secondary));
+      color: white;
+      border: none;
+      padding: 16px 30px;
+      font-size: 18px;
+      font-weight: 600;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      margin-top: 10px;
+      grid-column: 1 / -1;
+    }
+
+    .btn-generate:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 7px 20px rgba(67, 97, 238, 0.3);
+    }
+
+    .btn-generate:active {
+      transform: translateY(-1px);
+    }
+
+    .btn-generate:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* Loading */
+    .loading {
+      display: none;
+      text-align: center;
+      padding: 30px;
+      grid-column: 1 / -1;
+    }
+
+    .loading.active {
+      display: block;
+    }
+
+    .spinner {
+      border: 5px solid #f3f3f3;
+      border-top: 5px solid var(--primary);
+      border-radius: 50%;
+      width: 50px;
+      height: 50px;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 20px;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    /* Exam Section */
+    .exam-section {
+      display: none;
+      grid-column: 1 / -1;
+    }
+
+    .exam-section.active {
+      display: block;
+    }
+
+    .exam-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 25px;
+      padding-bottom: 15px;
+      border-bottom: 2px solid #e9ecef;
+    }
+
+    .exam-header h2 {
+      color: var(--primary);
+    }
+
+    .exam-controls {
+      display: flex;
+      gap: 10px;
+    }
+
+    .exam-controls button {
+      padding: 8px 15px;
+      border-radius: 6px;
+      border: 1px solid #dee2e6;
+      background: white;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .exam-controls button:hover {
+      background: #f8f9fa;
+    }
+
+    .exam-controls .btn-print {
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .exam-controls .btn-download {
+      color: var(--secondary);
+      border-color: var(--secondary);
+    }
+
+    /* Questions */
+    .questions-container {
+      margin-top: 20px;
+    }
+
+    .question {
+      background: white;
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+      border-left: 4px solid var(--primary);
+      transition: var(--transition);
+    }
+
+    .question:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+    }
+
+    .question-header {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 15px;
+    }
+
+    .question-number {
+      font-weight: 700;
+      color: var(--primary);
+      font-size: 1.2rem;
+    }
+
+    .question-type {
+      background: #e9ecef;
+      color: #6c757d;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+    }
+
+    .question-text {
+      font-size: 1.1rem;
+      margin-bottom: 20px;
+      line-height: 1.5;
+    }
+
+    .options {
+      list-style: none;
+    }
+
+    .option {
+      padding: 12px 15px;
+      margin-bottom: 10px;
+      background: #f8f9fa;
+      border-radius: 8px;
+      border: 1px solid #e9ecef;
+      transition: var(--transition);
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .option:hover {
+      background: #e9ecef;
+    }
+
+    .option.selected {
+      background: #dbeafe;
+      border-color: var(--primary);
+    }
+
+    .option.correct {
+      background: #d1fae5;
+      border-color: #10b981;
+    }
+
+    .option.incorrect {
+      background: #fee2e2;
+      border-color: #ef4444;
+    }
+
+    .option input[type="radio"] {
+      margin-top: 4px;
+    }
+
+    .option-label {
+      font-weight: 600;
+      color: var(--primary);
+      min-width: 30px;
+    }
+
+    .answer-section {
+      margin-top: 15px;
+      padding-top: 15px;
+      border-top: 1px dashed #dee2e6;
+      display: none;
+    }
+
+    .answer-section.show {
+      display: block;
+    }
+
+    .answer {
+      color: var(--secondary);
+      font-weight: 600;
+    }
+
+    .explanation {
+      margin-top: 10px;
+      color: #6c757d;
+      font-style: italic;
+    }
+
+    /* Results Section */
+    .results-section {
+      display: none;
+      background: white;
+      border-radius: var(--border-radius);
+      padding: 30px;
+      margin-top: 30px;
+      box-shadow: var(--shadow);
+      grid-column: 1 / -1;
+    }
+
+    .results-section.active {
+      display: block;
+    }
+
+    .results-header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .results-header h2 {
+      color: var(--primary);
+      margin-bottom: 10px;
+    }
+
+    .score-display {
+      font-size: 4rem;
+      font-weight: 700;
+      color: var(--secondary);
+      margin: 20px 0;
+    }
+
+    .score-grade {
+      font-size: 1.2rem;
+      color: #6c757d;
+    }
+
+    .results-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+
+    .stat-card {
+      background: #f8f9fa;
+      padding: 20px;
+      border-radius: 10px;
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 5px;
+    }
+
+    .stat-label {
+      color: #6c757d;
+      font-size: 0.9rem;
+    }
+
+    .chart-container {
+      margin: 30px 0;
+      height: 300px;
+    }
+
+    /* Exam History */
+    .history-section {
+      display: none;
+      grid-column: 1 / -1;
+      margin-top: 30px;
+    }
+
+    .history-section.active {
+      display: block;
+    }
+
+    .history-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .history-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 30px;
+    }
+
+    .history-table th,
+    .history-table td {
+      padding: 12px 15px;
+      text-align: left;
+      border-bottom: 1px solid #e9ecef;
+    }
+
+    .history-table th {
+      background: #f8f9fa;
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    .history-table tr:hover {
+      background: #f8f9fa;
+    }
+
+    .score-badge {
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .score-high {
+      background: #d1fae5;
+      color: #065f46;
+    }
+
+    .score-medium {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .score-low {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .empty-history {
+      text-align: center;
+      padding: 50px;
+      color: #6c757d;
+    }
+
+    /* Error Message */
+    .error-message {
+      background: #fff5f5;
+      color: #e53e3e;
+      padding: 15px;
+      border-radius: 8px;
+      margin-top: 20px;
+      border-left: 4px solid #e53e3e;
+      display: none;
+      grid-column: 1 / -1;
+    }
+
+    .error-message.active {
+      display: block;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+      border-bottom: 2px solid #e9ecef;
+      padding-bottom: 10px;
+    }
+
+    .tab-btn {
+      padding: 10px 20px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-weight: 500;
+      color: #6c757d;
+      border-radius: 8px 8px 0 0;
+      transition: var(--transition);
+      position: relative;
+    }
+
+    .tab-btn.active {
+      color: var(--primary);
+      background: #f0f7ff;
+    }
+
+    .tab-btn.active::after {
+      content: '';
+      position: absolute;
+      bottom: -12px;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: var(--primary);
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    /* Footer */
+    .footer {
+      text-align: center;
+      padding: 20px;
+      color: #6c757d;
+      font-size: 0.9rem;
+      border-top: 1px solid #e9ecef;
+      margin-top: 30px;
+      grid-column: 1 / -1;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .container {
+        border-radius: 0;
+      }
+      
+      .header h1 {
+        font-size: 2rem;
+      }
+      
+      .main-content {
+        padding: 20px;
+      }
+      
+      .controls {
+        flex-direction: column;
+      }
+      
+      .exam-header {
+        flex-direction: column;
+        gap: 15px;
+        align-items: flex-start;
+      }
+      
+      .exam-controls {
+        align-self: flex-start;
+      }
+      
+      .timer-container {
+        flex-direction: column;
+        text-align: center;
+      }
+      
+      .results-stats {
+        grid-template-columns: 1fr;
+      }
+      
+      .history-table {
+        display: block;
+        overflow-x: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <h1><i class="fas fa-robot"></i> AI Exam Generator</h1>
+    <p>Upload files or paste text to generate customized practice exams</p>
+  </div>
+
+  <div class="main-content">
+    <!-- Tabs -->
+    <div class="tabs" id="tabs">
+      <button class="tab-btn active" onclick="switchTab('create')"><i class="fas fa-plus-circle"></i> Create Exam</button>
+      <button class="tab-btn" onclick="switchTab('history')"><i class="fas fa-history"></i> Exam History</button>
+    </div>
+
+    <!-- Create Exam Tab -->
+    <div class="tab-content active" id="create-tab">
+      <!-- Timer Section -->
+      <div class="timer-section" id="timerSection">
+        <div class="timer-container">
+          <div>
+            <h3><i class="fas fa-clock"></i> Exam Timer</h3>
+            <div class="timer-display" id="timerDisplay">00:00</div>
+          </div>
+          <div class="timer-controls">
+            <button onclick="pauseTimer()" id="pauseBtn"><i class="fas fa-pause"></i> Pause</button>
+            <button onclick="resetTimer()"><i class="fas fa-redo"></i> Reset</button>
+            <button onclick="endExam()"><i class="fas fa-flag-checkered"></i> End Exam</button>
+          </div>
+        </div>
+        <div class="timer-progress">
+          <div class="timer-progress-bar" id="timerProgress"></div>
+        </div>
+      </div>
+
+      <!-- Left Column: File Upload -->
+      <div class="input-section">
+        <div class="upload-section">
+          <div class="input-header">
+            <h2><i class="fas fa-file-upload"></i> Upload Study Material</h2>
+          </div>
+          
+          <div class="upload-area" id="uploadArea">
+            <div class="upload-icon">
+              <i class="fas fa-cloud-upload-alt"></i>
+            </div>
+            <div class="upload-text">Drag & drop files here or click to browse</div>
+            <div class="upload-formats">Supports: PDF, PPT, DOC, DOCX, TXT (Max 10MB)</div>
+            <button class="btn-upload" id="browseBtn">Browse Files</button>
+            <input type="file" id="fileInput" accept=".pdf,.ppt,.pptx,.doc,.docx,.txt" multiple>
+          </div>
+          
+          <div class="uploaded-files">
+            <h3>Uploaded Files</h3>
+            <ul class="file-list" id="fileList"></ul>
+            <button class="btn-extract" id="extractBtn" disabled>
+              <i class="fas fa-file-alt"></i> Extract Text from Files
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Text Input -->
+      <div class="input-section">
+        <div class="input-header">
+          <h2><i class="fas fa-paste"></i> Or Paste Text Directly</h2>
+          <div class="char-count">Characters: <span id="charCount">0</span></div>
+        </div>
+        
+        <div class="textarea-wrapper">
+          <textarea id="studyText" placeholder="Paste your text here or extract text from uploaded files..."></textarea>
+          <div class="textarea-footer">
+            <div>Text extracted from files will appear here</div>
+            <div>Minimum: 200 characters</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Controls -->
+      <div class="controls">
+        <div class="control-group">
+          <label for="questionCount"><i class="fas fa-question-circle"></i> Number of Questions</label>
+          <input type="number" id="questionCount" min="1" max="50" value="10">
+        </div>
+        
+        <div class="control-group">
+          <label for="difficulty"><i class="fas fa-chart-line"></i> Difficulty Level</label>
+          <select id="difficulty">
+            <option value="easy">Easy</option>
+            <option value="medium" selected>Medium</option>
+            <option value="hard">Hard</option>
+          </select>
+        </div>
+        
+        <div class="control-group">
+          <label for="questionType"><i class="fas fa-clipboard-list"></i> Question Type</label>
+          <select id="questionType">
+            <option value="mixed" selected>Mixed (MCQ + True/False)</option>
+            <option value="mcq">Multiple Choice Only</option>
+            <option value="truefalse">True/False Only</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label for="examDuration"><i class="fas fa-clock"></i> Exam Duration (minutes)</label>
+          <input type="number" id="examDuration" min="5" max="180" value="30">
+        </div>
+      </div>
+
+      <!-- Error Message -->
+      <div class="error-message" id="errorMessage"></div>
+
+      <!-- Generate Button -->
+      <button class="btn-generate" id="generateBtn" onclick="generateExam()">
+        <i class="fas fa-magic"></i> Generate Exam
+      </button>
+
+      <!-- Loading -->
+      <div class="loading" id="loading">
+        <div class="spinner"></div>
+        <p>AI is generating your exam questions...</p>
+        <p>This may take a moment</p>
+      </div>
+
+      <!-- Exam Section -->
+      <div class="exam-section" id="examSection">
+        <div class="exam-header">
+          <h2>Generated Exam</h2>
+          <div class="exam-controls">
+            <button class="btn-print" onclick="printExam()"><i class="fas fa-print"></i> Print</button>
+            <button class="btn-download" onclick="downloadExam()"><i class="fas fa-download"></i> Download</button>
+            <button onclick="submitExam()"><i class="fas fa-paper-plane"></i> Submit Exam</button>
+          </div>
+        </div>
+        
+        <div class="questions-container" id="questionsContainer"></div>
+        
+        <div class="footer">
+          <p>Review your answers and use this exam to test your knowledge. Good luck!</p>
+        </div>
+      </div>
+
+      <!-- Results Section -->
+      <div class="results-section" id="resultsSection">
+        <div class="results-header">
+          <h2>Exam Results</h2>
+          <div class="score-display" id="finalScore">0%</div>
+          <div class="score-grade" id="scoreGrade">Grade</div>
+          <p>You can view detailed analysis in the Exam History tab</p>
+        </div>
+        
+        <div class="results-stats">
+          <div class="stat-card">
+            <div class="stat-value" id="correctAnswers">0</div>
+            <div class="stat-label">Correct Answers</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="totalQuestions">0</div>
+            <div class="stat-label">Total Questions</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="accuracy">0%</div>
+            <div class="stat-label">Accuracy</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="timeTaken">0m</div>
+            <div class="stat-label">Time Taken</div>
+          </div>
+        </div>
+        
+        <div class="chart-container">
+          <canvas id="performanceChart"></canvas>
+        </div>
+        
+        <div class="exam-controls" style="justify-content: center; margin-top: 20px;">
+          <button onclick="showAnswers()"><i class="fas fa-eye"></i> Show Answers</button>
+          <button onclick="retakeExam()"><i class="fas fa-redo"></i> Retake Exam</button>
+          <button onclick="switchTab('history')"><i class="fas fa-chart-bar"></i> View History</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- History Tab -->
+    <div class="tab-content" id="history-tab">
+      <div class="history-section active">
+        <div class="history-header">
+          <h2><i class="fas fa-history"></i> Exam History</h2>
+          <button onclick="clearHistory()" class="btn-extract"><i class="fas fa-trash"></i> Clear History</button>
+        </div>
+        
+        <table class="history-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Topic</th>
+              <th>Score</th>
+              <th>Time</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="historyTableBody">
+            <!-- History rows will be inserted here -->
+          </tbody>
+        </table>
+        
+        <div class="empty-history" id="emptyHistory">
+          <i class="fas fa-clipboard-list" style="font-size: 4rem; color: #dee2e6; margin-bottom: 20px;"></i>
+          <h3>No Exam History Yet</h3>
+          <p>Take your first exam to see your performance history here</p>
+        </div>
+        
+        <div class="chart-container">
+          <canvas id="historyChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- File Preview Modal -->
+<div class="preview-modal" id="previewModal">
+  <div class="preview-content">
+    <div class="preview-header">
+      <h3 id="previewTitle">File Preview</h3>
+      <button class="btn-close" onclick="closePreview()">&times;</button>
+    </div>
+    <div class="preview-body" id="previewBody">
+      <!-- Preview content will be inserted here -->
+    </div>
+  </div>
+</div>
+
+<script>
+  // DOM Elements
+  const studyText = document.getElementById('studyText');
+  const charCount = document.getElementById('charCount');
+  const questionCount = document.getElementById('questionCount');
+  const difficulty = document.getElementById('difficulty');
+  const questionType = document.getElementById('questionType');
+  const examDuration = document.getElementById('examDuration');
+  const generateBtn = document.getElementById('generateBtn');
+  const loading = document.getElementById('loading');
+  const examSection = document.getElementById('examSection');
+  const questionsContainer = document.getElementById('questionsContainer');
+  const errorMessage = document.getElementById('errorMessage');
+  const fileInput = document.getElementById('fileInput');
+  const uploadArea = document.getElementById('uploadArea');
+  const browseBtn = document.getElementById('browseBtn');
+  const fileList = document.getElementById('fileList');
+  const extractBtn = document.getElementById('extractBtn');
+  const previewModal = document.getElementById('previewModal');
+  const previewBody = document.getElementById('previewBody');
+  const previewTitle = document.getElementById('previewTitle');
+  const timerSection = document.getElementById('timerSection');
+  const timerDisplay = document.getElementById('timerDisplay');
+  const timerProgress = document.getElementById('timerProgress');
+  const pauseBtn = document.getElementById('pauseBtn');
+  const resultsSection = document.getElementById('resultsSection');
+  const historyTableBody = document.getElementById('historyTableBody');
+  const emptyHistory = document.getElementById('emptyHistory');
+  const finalScore = document.getElementById('finalScore');
+  const correctAnswers = document.getElementById('correctAnswers');
+  const totalQuestions = document.getElementById('totalQuestions');
+  const accuracy = document.getElementById('accuracy');
+  const timeTaken = document.getElementById('timeTaken');
+  const scoreGrade = document.getElementById('scoreGrade');
+
+  // State
+  let uploadedFiles = [];
+  let extractedText = '';
+  let currentQuestions = [];
+  let userAnswers = [];
+  let timerInterval;
+  let timeRemaining = 0;
+  let totalTime = 0;
+  let isTimerRunning = false;
+  let examHistory = [];
+  let currentExamId = null;
+  let performanceChart = null;
+  let historyChart = null;
+
+  // Initialize from localStorage
+  function initializeApp() {
+    const savedHistory = localStorage.getItem('examHistory');
+    if (savedHistory) {
+      examHistory = JSON.parse(savedHistory);
+      updateHistoryTable();
+      renderHistoryChart();
+    }
+  }
+
+  // File Upload Functionality
+  browseBtn.addEventListener('click', () => {
+    fileInput.click();
+  });
+
+  uploadArea.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    uploadArea.classList.add('drag-over');
+  });
+
+  uploadArea.addEventListener('dragleave', () => {
+    uploadArea.classList.remove('drag-over');
+  });
+
+  uploadArea.addEventListener('drop', (e) => {
+    e.preventDefault();
+    uploadArea.classList.remove('drag-over');
+    
+    if (e.dataTransfer.files.length) {
+      handleFiles(e.dataTransfer.files);
+    }
+  });
+
+  fileInput.addEventListener('change', (e) => {
+    if (e.target.files.length) {
+      handleFiles(e.target.files);
+    }
+  });
+
+  function handleFiles(files) {
+    const maxSize = 10 * 1024 * 1024;
+    
+    for (const file of files) {
+      if (file.size > maxSize) {
+        showError(`File "${file.name}" is too large. Maximum size is 10MB.`);
+        continue;
+      }
+      
+      const fileExt = file.name.split('.').pop().toLowerCase();
+      const allowedTypes = ['pdf', 'ppt', 'pptx', 'doc', 'docx', 'txt'];
+      
+      if (!allowedTypes.includes(fileExt)) {
+        showError(`File "${file.name}" has unsupported format.`);
+        continue;
+      }
+      
+      uploadedFiles.push({
+        id: Date.now() + Math.random(),
+        file: file,
+        name: file.name,
+        size: formatFileSize(file.size),
+        type: fileExt,
+        extracted: false
+      });
+    }
+    
+    updateFileList();
+    extractBtn.disabled = uploadedFiles.length === 0;
+  }
+
+  function formatFileSize(bytes) {
+    if (bytes === 0) return '0 Bytes';
+    const k = 1024;
+    const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+  }
+
+  function updateFileList() {
+    fileList.innerHTML = '';
+    
+    uploadedFiles.forEach((file, index) => {
+      const fileItem = document.createElement('li');
+      fileItem.className = 'file-item';
+      
+      fileItem.innerHTML = `
+        <div class="file-info">
+          <i class="file-icon ${getFileIcon(file.type)}"></i>
+          <div class="file-details">
+            <div class="file-name">${file.name}</div>
+            <div class="file-size">${file.size}</div>
+          </div>
+        </div>
+        <div class="file-actions">
+          <button class="btn-action" onclick="previewFile(${index})" title="Preview">
+            <i class="fas fa-eye"></i>
+          </button>
+          <button class="btn-action" onclick="removeFile(${index})" title="Remove">
+            <i class="fas fa-trash"></i>
+          </button>
+        </div>
+      `;
+      
+      fileList.appendChild(fileItem);
+    });
+  }
+
+  function getFileIcon(type) {
+    const icons = {
+      'pdf': 'fas fa-file-pdf',
+      'ppt': 'fas fa-file-powerpoint',
+      'pptx': 'fas fa-file-powerpoint',
+      'doc': 'fas fa-file-word',
+      'docx': 'fas fa-file-word',
+      'txt': 'fas fa-file-alt',
+      'default': 'fas fa-file'
+    };
+    return icons[type] || icons.default;
+  }
+
+  // Timer Functions
+  function startTimer(durationInMinutes) {
+    if (timerInterval) clearInterval(timerInterval);
+    
+    totalTime = durationInMinutes * 60;
+    timeRemaining = totalTime;
+    isTimerRunning = true;
+    
+    timerSection.classList.add('active');
+    updateTimerDisplay();
+    
+    timerInterval = setInterval(() => {
+      if (isTimerRunning && timeRemaining > 0) {
+        timeRemaining--;
+        updateTimerDisplay();
+        
+        if (timeRemaining === 0) {
+          endExam();
+        }
+      }
+    }, 1000);
+  }
+
+  function updateTimerDisplay() {
+    const minutes = Math.floor(timeRemaining / 60);
+    const seconds = timeRemaining % 60;
+    
+    timerDisplay.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+    
+    const progressPercent = (timeRemaining / totalTime) * 100;
+    timerProgress.style.width = `${progressPercent}%`;
+    
+    // Add warning styles
+    timerDisplay.classList.remove('timer-warning', 'timer-critical');
+    if (timeRemaining <= 300 && timeRemaining > 60) { // 5 minutes to 1 minute
+      timerDisplay.classList.add('timer-warning');
+    } else if (timeRemaining <= 60) { // Less than 1 minute
+      timerDisplay.classList.add('timer-critical');
+    }
+  }
+
+  function pauseTimer() {
+    isTimerRunning = !isTimerRunning;
+    pauseBtn.innerHTML = isTimerRunning 
+      ? '<i class="fas fa-pause"></i> Pause' 
+      : '<i class="fas fa-play"></i> Resume';
+  }
+
+  function resetTimer() {
+    timeRemaining = totalTime;
+    isTimerRunning = true;
+    updateTimerDisplay();
+  }
+
+  // Exam Functions
+// FIXED: Real AI Integration Function
+async function generateExam() {
+    const text = studyText.value.trim();
+    const duration = parseInt(examDuration.value) || 30;
+    
+    if (text.length < 200) {
+        showError('Please enter at least 200 characters of study material or extract text from uploaded files.');
+        return;
+    }
+
+    generateBtn.disabled = true;
+    generateBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Generating...';
+    loading.classList.add('active');
+    errorMessage.classList.remove('active');
+    examSection.classList.remove('active');
+    resultsSection.classList.remove('active');
+
+    try {
+        // ✅ REAL AI CALL TO YOUR SERVER
+        const response = await fetch('http://localhost:3000/api/generate-exam', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                text: text,
+                questionCount: parseInt(questionCount.value),
+                difficulty: difficulty.value,
+                questionType: questionType.value
+            })
+        });
+
+        if (!response.ok) {
+            throw new Error(`Server error: ${response.status}`);
+        }
+
+        const data = await response.json();
+        
+        // Handle different response formats
+        if (data.questions) {
+            currentQuestions = data.questions;
+        } else if (data.exam) {
+            // If server returns { exam: JSON.stringify(questions) }
+            currentQuestions = JSON.parse(data.exam);
+        } else if (data.success && data.questions) {
+            currentQuestions = data.questions;
+        } else {
+            throw new Error('Invalid response format from server');
+        }
+        
+        // Validate and prepare questions
+        currentQuestions = currentQuestions.map((q, index) => ({
+            id: index,
+            question: q.question || `Question ${index + 1}`,
+            options: q.options || ['Option A', 'Option B', 'Option C', 'Option D'],
+            correctAnswer: q.correctAnswer || 'A',
+            explanation: q.explanation || 'No explanation provided',
+            type: q.type || (q.options.length === 2 ? 'truefalse' : 'mcq'),
+            difficulty: q.difficulty || difficulty.value
+        }));
+        
+        // Start timer
+        startTimer(duration);
+        
+        // Display exam
+        displayExam(currentQuestions);
+        examSection.classList.add('active');
+        
+        // Scroll to exam
+        examSection.scrollIntoView({ behavior: 'smooth' });
+        
+        showSuccess('AI-generated exam created successfully!');
+        
+    } catch (error) {
+        console.error('Error generating exam:', error);
+        
+        // Fallback to mock questions with user's text context
+        currentQuestions = generateTextBasedQuestions(
+            text,
+            parseInt(questionCount.value),
+            questionType.value,
+            difficulty.value
+        );
+        
+        // Start timer
+        startTimer(duration);
+        
+        // Display exam
+        displayExam(currentQuestions);
+        examSection.classList.add('active');
+        examSection.scrollIntoView({ behavior: 'smooth' });
+        
+        showError(`Server connection failed. Using text-based questions. Error: ${error.message}`);
+        
+    } finally {
+        generateBtn.disabled = false;
+        generateBtn.innerHTML = '<i class="fas fa-magic"></i> Generate Exam';
+        loading.classList.remove('active');
+    }
+}
+
+// Smart text-based question generator (fallback)
+function generateTextBasedQuestions(text, count, type, difficulty) {
+    const questions = [];
+    
+    // Extract sentences from text
+    const sentences = text.match(/[^.!?]+[.!?]+/g) || [text];
+    const words = text.toLowerCase().split(/\s+/);
+    
+    // Extract key topics (nouns and important words)
+    const commonWords = new Set(['the', 'and', 'for', 'with', 'this', 'that', 'are', 'was', 'were', 'from', 'which', 'what', 'how', 'why']);
+    const topics = words
+        .filter(word => word.length > 4 && !commonWords.has(word))
+        .slice(0, 8)
+        .map(word => word.charAt(0).toUpperCase() + word.slice(1));
+    
+    // Add default topics if none found
+    if (topics.length === 0) {
+        topics.push('Main Topic', 'Key Concept', 'Important Point', 'Core Idea');
+    }
+    
+    for (let i = 0; i < count; i++) {
+        const isMCQ = type === 'mcq' || (type === 'mixed' && i % 2 === 0);
+        const topic = topics[i % topics.length];
+        const sentence = sentences[Math.min(i, sentences.length - 1)];
+        
+        if (isMCQ) {
+            questions.push({
+                id: i,
+                question: `According to the text, what is the significance of "${topic}"?`,
+                options: [
+                    "It is mentioned as a secondary concern",
+                    "It plays a crucial role in the overall concept",
+                    "It is only briefly discussed",
+                    "It is unrelated to the main topic"
+                ],
+                correctAnswer: "B",
+                explanation: `The text highlights the importance of ${topic} in understanding the subject matter.`,
+                type: 'mcq',
+                difficulty: difficulty
+            });
+        } else {
+            const isTrue = Math.random() > 0.5;
+            questions.push({
+                id: i,
+                question: `The text specifically states that ${topic} is the most important factor.`,
+                options: ["True", "False"],
+                correctAnswer: isTrue ? "A" : "B",
+                explanation: isTrue 
+                    ? `The text emphasizes the importance of ${topic}.` 
+                    : `While ${topic} is mentioned, the text doesn't state it's the most important factor.`,
+                type: 'truefalse',
+                difficulty: difficulty
+            });
+        }
+    }
+    
+    return questions;
+}
+
+// Remove the old generateMockQuestions function
+// function generateMockQuestions(count, type, difficulty) {
+//     ... // DELETE THIS OLD FUNCTION
+// }
+
+  function generateMockQuestions(count, type, difficulty) {
+    const questions = [];
+    const topics = ['Machine Learning', 'Deep Learning', 'Neural Networks', 'AI Ethics', 'Natural Language Processing'];
+    
+    for (let i = 0; i < count; i++) {
+      const isMCQ = type === 'mcq' || (type === 'mixed' && Math.random() > 0.5);
+      
+      if (isMCQ) {
+        questions.push({
+          id: i,
+          question: `What is the main advantage of ${topics[Math.floor(Math.random() * topics.length)]}?`,
+          options: [
+            "It requires less computational power",
+            "It can improve performance with experience",
+            "It always provides perfect results",
+            "It doesn't require any data"
+          ],
+          correctAnswer: "B",
+          explanation: "This allows the system to adapt and improve over time.",
+          type: 'mcq',
+          difficulty: difficulty
+        });
+      } else {
+        questions.push({
+          id: i,
+          question: `${topics[Math.floor(Math.random() * topics.length)]} always requires labeled training data.`,
+          options: ["True", "False"],
+          correctAnswer: Math.random() > 0.5 ? "A" : "B",
+          explanation: Math.random() > 0.5 
+            ? "Some approaches can work with unlabeled data." 
+            : "This is a fundamental requirement for this approach.",
+          type: 'truefalse',
+          difficulty: difficulty
+        });
+      }
+    }
+    
+    return questions;
+  }
+
+  function displayExam(questions) {
+    questionsContainer.innerHTML = '';
+    userAnswers = new Array(questions.length).fill(null);
+    
+    questions.forEach((q, index) => {
+      const questionElement = document.createElement('div');
+      questionElement.className = 'question';
+      questionElement.id = `question-${index}`;
+      
+      questionElement.innerHTML = `
+        <div class="question-header">
+          <div class="question-number">Question ${index + 1}</div>
+          <div class="question-type">${q.type === 'mcq' ? 'Multiple Choice' : 'True/False'}</div>
+        </div>
+        <div class="question-text">${q.question}</div>
+        <ul class="options">
+          ${q.options.map((opt, optIndex) => `
+            <li class="option" onclick="selectAnswer(${index}, ${optIndex})">
+              <input type="radio" name="question-${index}" id="q${index}-opt${optIndex}">
+              <div class="option-label">${String.fromCharCode(65 + optIndex)}</div>
+              <div class="option-text">${opt}</div>
+            </li>
+          `).join('')}
+        </ul>
+      `;
+      
+      questionsContainer.appendChild(questionElement);
+    });
+  }
+
+  function selectAnswer(questionIndex, optionIndex) {
+    const questionElement = document.getElementById(`question-${questionIndex}`);
+    const options = questionElement.querySelectorAll('.option');
+    
+    // Update UI
+    options.forEach((opt, idx) => {
+      opt.classList.remove('selected');
+      const radio = opt.querySelector('input[type="radio"]');
+      radio.checked = idx === optionIndex;
+    });
+    
+    options[optionIndex].classList.add('selected');
+    
+    // Store answer
+    userAnswers[questionIndex] = String.fromCharCode(65 + optionIndex);
+  }
+
+  function submitExam() {
+    if (!confirm('Are you sure you want to submit the exam?')) return;
+    
+    endExam();
+  }
+
+  function endExam() {
+    // Stop timer
+    if (timerInterval) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+    }
+    
+    // Calculate score
+    let correctCount = 0;
+    currentQuestions.forEach((q, index) => {
+      if (userAnswers[index] === q.correctAnswer) {
+        correctCount++;
+      }
+    });
+    
+    const score = Math.round((correctCount / currentQuestions.length) * 100);
+    const timeUsed = totalTime - timeRemaining;
+    const minutesUsed = Math.floor(timeUsed / 60);
+    const secondsUsed = timeUsed % 60;
+    
+    // Update results display
+    finalScore.textContent = `${score}%`;
+    correctAnswers.textContent = correctCount;
+    totalQuestions.textContent = currentQuestions.length;
+    accuracy.textContent = `${score}%`;
+    timeTaken.textContent = `${minutesUsed}m ${secondsUsed}s`;
+    
+    // Set grade
+    let grade = 'F';
+    if (score >= 90) grade = 'A';
+    else if (score >= 80) grade = 'B';
+    else if (score >= 70) grade = 'C';
+    else if (score >= 60) grade = 'D';
+    scoreGrade.textContent = `Grade: ${grade}`;
+    
+    // Save to history
+    const examData = {
+      id: Date.now(),
+      date: new Date().toLocaleDateString('en-US', { 
+        year: 'numeric', 
+        month: 'short', 
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      }),
+      score: score,
+      correct: correctCount,
+      total: currentQuestions.length,
+      time: `${minutesUsed}m ${secondsUsed}s`,
+      duration: `${Math.floor(totalTime/60)}m`,
+      difficulty: difficulty.value,
+      type: questionType.value,
+      topic: uploadedFiles.length > 0 ? uploadedFiles[0].name : 'Custom Text',
+      userAnswers: [...userAnswers],
+      questions: currentQuestions.map(q => ({
+        question: q.question,
+        correctAnswer: q.correctAnswer,
+        userAnswer: userAnswers[q.id] || null
+      }))
+    };
+    
+    currentExamId = examData.id;
+    examHistory.unshift(examData);
+    localStorage.setItem('examHistory', JSON.stringify(examHistory));
+    
+    // Update UI
+    examSection.classList.remove('active');
+    timerSection.classList.remove('active');
+    resultsSection.classList.add('active');
+    
+    // Update history tab
+    updateHistoryTable();
+    renderHistoryChart();
+    
+    // Show performance chart
+    renderPerformanceChart(examData);
+    
+    // Scroll to results
+    resultsSection.scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function showAnswers() {
+    currentQuestions.forEach((q, index) => {
+      const questionElement = document.getElementById(`question-${index}`);
+      const options = questionElement.querySelectorAll('.option');
+      const userAnswer = userAnswers[index];
+      
+      options.forEach((opt, optIndex) => {
+        const answerLetter = String.fromCharCode(65 + optIndex);
+        opt.classList.remove('correct', 'incorrect');
+        
+        if (answerLetter === q.correctAnswer) {
+          opt.classList.add('correct');
+        } else if (userAnswer && answerLetter === userAnswer && userAnswer !== q.correctAnswer) {
+          opt.classList.add('incorrect');
+        }
+      });
+      
+      // Add answer section
+      const answerSection = document.createElement('div');
+      answerSection.className = 'answer-section show';
+      answerSection.innerHTML = `
+        <div class="answer">Correct Answer: ${q.correctAnswer}</div>
+        <div class="explanation">${q.explanation}</div>
+      `;
+      
+      // Remove existing answer section if present
+      const existingSection = questionElement.querySelector('.answer-section');
+      if (existingSection) {
+        existingSection.remove();
+      }
+      
+      questionElement.appendChild(answerSection);
+    });
+  }
+
+  function retakeExam() {
+    examSection.classList.add('active');
+    resultsSection.classList.remove('active');
+    startTimer(parseInt(examDuration.value) || 30);
+    questionsContainer.scrollIntoView({ behavior: 'smooth' });
+  }
+
+  // History Functions
+  function updateHistoryTable() {
+    if (examHistory.length === 0) {
+      emptyHistory.style.display = 'block';
+      historyTableBody.innerHTML = '';
+      return;
+    }
+    
+    emptyHistory.style.display = 'none';
+    historyTableBody.innerHTML = examHistory.map(exam => `
+      <tr>
+        <td>${exam.date}</td>
+        <td>${exam.topic}</td>
+        <td>
+          <span class="score-badge ${getScoreClass(exam.score)}">
+            ${exam.score}%
+          </span>
+        </td>
+        <td>${exam.time}</td>
+        <td>
+          <button onclick="viewExamDetails(${exam.id})" class="btn-action">
+            <i class="fas fa-eye"></i>
+          </button>
+          <button onclick="deleteExam(${exam.id})" class="btn-action">
+            <i class="fas fa-trash"></i>
+          </button>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  function getScoreClass(score) {
+    if (score >= 80) return 'score-high';
+    if (score >= 60) return 'score-medium';
+    return 'score-low';
+  }
+
+  function viewExamDetails(examId) {
+    const exam = examHistory.find(e => e.id === examId);
+    if (!exam) return;
+    
+    // Populate exam with user answers
+    currentQuestions = exam.questions.map((q, i) => ({
+      id: i,
+      question: q.question,
+      correctAnswer: q.correctAnswer,
+      type: q.userAnswer ? 'mcq' : 'truefalse',
+      options: ['Option A', 'Option B', 'Option C', 'Option D'].slice(0, q.userAnswer ? 4 : 2)
+    }));
+    
+    userAnswers = exam.questions.map(q => q.userAnswer);
+    
+    // Display exam
+    displayExam(currentQuestions);
+    
+    // Show answers
+    showAnswers();
+    
+    // Switch to create tab and show results
+    switchTab('create');
+    examSection.classList.add('active');
+    resultsSection.classList.add('active');
+    
+    // Update results display
+    finalScore.textContent = `${exam.score}%`;
+    correctAnswers.textContent = exam.correct;
+    totalQuestions.textContent = exam.total;
+    accuracy.textContent = `${exam.score}%`;
+    timeTaken.textContent = exam.time;
+    
+    let grade = 'F';
+    if (exam.score >= 90) grade = 'A';
+    else if (exam.score >= 80) grade = 'B';
+    else if (exam.score >= 70) grade = 'C';
+    else if (exam.score >= 60) grade = 'D';
+    scoreGrade.textContent = `Grade: ${grade}`;
+    
+    // Hide timer
+    timerSection.classList.remove('active');
+    
+    // Scroll to results
+    resultsSection.scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function deleteExam(examId) {
+    if (confirm('Are you sure you want to delete this exam record?')) {
+      examHistory = examHistory.filter(e => e.id !== examId);
+      localStorage.setItem('examHistory', JSON.stringify(examHistory));
+      updateHistoryTable();
+      renderHistoryChart();
+    }
+  }
+
+  function clearHistory() {
+    if (confirm('Are you sure you want to clear all exam history?')) {
+      examHistory = [];
+      localStorage.removeItem('examHistory');
+      updateHistoryTable();
+      renderHistoryChart();
+    }
+  }
+
+  function renderPerformanceChart(examData) {
+    const ctx = document.getElementById('performanceChart').getContext('2d');
+    
+    if (performanceChart) {
+      performanceChart.destroy();
+    }
+    
+    const questionTypes = examData.questions.reduce((acc, q) => {
+      const type = q.userAnswer ? 'answered' : 'unanswered';
+      acc[type] = (acc[type] || 0) + 1;
+      return acc;
+    }, {});
+    
+    performanceChart = new Chart(ctx, {
+      type: 'pie',
+      data: {
+        labels: ['Correct', 'Incorrect', 'Unanswered'],
+        datasets: [{
+          data: [
+            examData.correct,
+            examData.total - examData.correct - (questionTypes.unanswered || 0),
+            questionTypes.unanswered || 0
+          ],
+          backgroundColor: [
+            '#10b981',
+            '#ef4444',
+            '#6b7280'
+          ],
+          borderWidth: 1
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            position: 'bottom'
+          },
+          title: {
+            display: true,
+            text: 'Performance Breakdown'
+          }
+        }
+      }
+    });
+  }
+
+  function renderHistoryChart() {
+    const ctx = document.getElementById('historyChart').getContext('2d');
+    
+    if (historyChart) {
+      historyChart.destroy();
+    }
+    
+    if (examHistory.length === 0) {
+      return;
+    }
+    
+    // Get last 10 exams for chart
+    const recentExams = examHistory.slice(0, 10).reverse();
+    
+    historyChart = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: recentExams.map(e => e.date.split(',')[0]),
+        datasets: [{
+          label: 'Score (%)',
+          data: recentExams.map(e => e.score),
+          borderColor: '#4361ee',
+          backgroundColor: 'rgba(67, 97, 238, 0.1)',
+          tension: 0.4,
+          fill: true
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            display: false
+          },
+          title: {
+            display: true,
+            text: 'Performance Trend'
+          }
+        },
+        scales: {
+          y: {
+            beginAtZero: true,
+            max: 100
+          }
+        }
+      }
+    });
+  }
+
+  // Tab Functions
+  function switchTab(tabName) {
+    // Update tab buttons
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.classList.remove('active');
+    });
+    
+    // Update tab content
+    document.querySelectorAll('.tab-content').forEach(content => {
+      content.classList.remove('active');
+    });
+    
+    // Activate selected tab
+    document.querySelector(`.tab-btn[onclick*="${tabName}"]`).classList.add('active');
+    document.getElementById(`${tabName}-tab`).classList.add('active');
+    
+    if (tabName === 'history') {
+      updateHistoryTable();
+      renderHistoryChart();
+    }
+  }
+
+  // Utility Functions
+  function showError(message) {
+    errorMessage.textContent = message;
+    errorMessage.classList.add('active');
+    errorMessage.scrollIntoView({ behavior: 'smooth' });
+    setTimeout(() => errorMessage.classList.remove('active'), 5000);
+  }
+
+  function showSuccess(message) {
+    errorMessage.style.background = '#f0fff4';
+    errorMessage.style.color = '#38a169';
+    errorMessage.style.borderLeftColor = '#38a169';
+    errorMessage.textContent = message;
+    errorMessage.classList.add('active');
+    setTimeout(() => {
+      errorMessage.classList.remove('active');
+      errorMessage.style.background = '';
+      errorMessage.style.color = '';
+      errorMessage.style.borderLeftColor = '';
+    }, 3000);
+  }
+
+  // Character count update
+  studyText.addEventListener('input', () => {
+    charCount.textContent = studyText.value.length;
+  });
+
+  // Keyboard shortcut (Ctrl+Enter to generate)
+  document.addEventListener('keydown', (e) => {
+    if (e.ctrlKey && e.key === 'Enter') {
+      generateExam();
+    }
+  });
+
+  // Initialize
+  window.addEventListener('DOMContentLoaded', () => {
+    charCount.textContent = studyText.value.length;
+    initializeApp();
+    if (typeof pdfjsLib !== 'undefined') {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.worker.min.js`;
+    }
+  });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,2060 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AcademicPro | Teacher Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/chart.js">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+:root {
+  --primary: #4f46e5;
+  --primary-light: #eef2ff;
+  --primary-dark: #4338ca;
+  --secondary: #10b981;
+  --secondary-light: #d1fae5;
+  --accent: #f59e0b;
+  --accent-light: #fef3c7;
+  --danger: #ef4444;
+  --danger-light: #fee2e2;
+  --warning: #f59e0b;
+  --warning-light: #fef3c7;
+  --success: #10b981;
+  --success-light: #d1fae5;
+  --dark: #1f2937;
+  --gray: #6b7280;
+  --gray-light: #f8fafc;
+  --light: #ffffff;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.1);
+  --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  --shadow-lg: 0 10px 25px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  --radius: 14px;
+  --radius-sm: 10px;
+  --radius-lg: 20px;
+  --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+  color: var(--dark);
+  line-height: 1.6;
+  padding: 20px;
+  min-height: 100vh;
+}
+
+.container {
+  max-width: 1600px;
+  margin: 0 auto;
+}
+
+/* HEADER */
+.dashboard-header {
+  background: linear-gradient(135deg, var(--primary) 0%, #3730a3 100%);
+  color: white;
+  padding: 30px 40px;
+  border-radius: var(--radius-lg);
+  margin-bottom: 30px;
+  box-shadow: var(--shadow-lg);
+  position: relative;
+  overflow: hidden;
+}
+
+.dashboard-header::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 300px;
+  height: 300px;
+  background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+  transform: translate(30%, -30%);
+}
+
+.header-main {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 30px;
+  position: relative;
+  z-index: 2;
+}
+
+.teacher-profile {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.profile-avatar {
+  width: 80px;
+  height: 80px;
+  background: linear-gradient(135deg, #818cf8 0%, #6366f1 100%);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32px;
+  box-shadow: var(--shadow-lg);
+  border: 4px solid rgba(255,255,255,0.2);
+}
+
+.profile-info h1 {
+  font-family: 'Poppins', sans-serif;
+  font-size: 32px;
+  font-weight: 700;
+  margin-bottom: 5px;
+}
+
+.profile-info p {
+  opacity: 0.9;
+  font-size: 16px;
+}
+
+.header-actions {
+  display: flex;
+  gap: 15px;
+}
+
+.header-action-btn {
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: white;
+  padding: 12px 20px;
+  border-radius: var(--radius);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: var(--transition);
+  backdrop-filter: blur(10px);
+}
+
+.header-action-btn:hover {
+  background: rgba(255, 255, 255, 0.25);
+  transform: translateY(-2px);
+}
+
+/* SELECTORS */
+.selector-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 20px;
+  margin-bottom: 30px;
+  position: relative;
+  z-index: 2;
+}
+
+.selector-card {
+  background: rgba(255, 255, 255, 0.15);
+  padding: 20px;
+  border-radius: var(--radius);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.selector-label {
+  display: block;
+  font-size: 14px;
+  opacity: 0.8;
+  margin-bottom: 8px;
+}
+
+.selector-dropdown {
+  width: 100%;
+  padding: 12px 16px;
+  background: rgba(255, 255, 255, 0.9);
+  border: none;
+  border-radius: var(--radius-sm);
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--dark);
+  cursor: pointer;
+  transition: var(--transition);
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%234f46e5' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 16px center;
+  padding-right: 40px;
+}
+
+.selector-dropdown:hover {
+  background: white;
+  transform: translateY(-2px);
+  box-shadow: var(--shadow);
+}
+
+/* STATS OVERVIEW */
+.stats-overview {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 20px;
+  margin-bottom: 30px;
+}
+
+.stat-card {
+  background: white;
+  padding: 25px;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  transition: var(--transition);
+  cursor: pointer;
+  border-left: 5px solid;
+}
+
+.stat-card:hover {
+  transform: translateY(-5px);
+  box-shadow: var(--shadow-lg);
+}
+
+.stat-card:nth-child(1) { border-left-color: var(--primary); }
+.stat-card:nth-child(2) { border-left-color: var(--secondary); }
+.stat-card:nth-child(3) { border-left-color: var(--accent); }
+.stat-card:nth-child(4) { border-left-color: var(--danger); }
+
+.stat-icon {
+  width: 60px;
+  height: 60px;
+  border-radius: var(--radius);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+}
+
+.stat-card:nth-child(1) .stat-icon { background: var(--primary-light); color: var(--primary); }
+.stat-card:nth-child(2) .stat-icon { background: var(--secondary-light); color: var(--secondary); }
+.stat-card:nth-child(3) .stat-icon { background: var(--accent-light); color: var(--accent); }
+.stat-card:nth-child(4) .stat-icon { background: var(--danger-light); color: var(--danger); }
+
+.stat-content h3 {
+  font-size: 32px;
+  font-weight: 700;
+  margin-bottom: 5px;
+}
+
+.stat-content p {
+  font-size: 14px;
+  color: var(--gray);
+}
+
+/* MAIN GRID */
+.main-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 30px;
+  margin-bottom: 40px;
+}
+
+/* CARDS */
+.card {
+  background: white;
+  padding: 30px;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  transition: var(--transition);
+}
+
+.card:hover {
+  box-shadow: var(--shadow-lg);
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+}
+
+.card-title {
+  font-family: 'Poppins', sans-serif;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--dark);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.card-actions {
+  display: flex;
+  gap: 10px;
+}
+
+/* BUTTONS */
+.btn {
+  padding: 12px 20px;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  transition: var(--transition);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-primary {
+  background: var(--primary);
+  color: white;
+}
+
+.btn-primary:hover {
+  background: var(--primary-dark);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(79, 70, 229, 0.3);
+}
+
+.btn-secondary {
+  background: var(--secondary);
+  color: white;
+}
+
+.btn-secondary:hover {
+  background: #0da271;
+  transform: translateY(-2px);
+}
+
+.btn-outline {
+  background: transparent;
+  border: 2px solid var(--primary-light);
+  color: var(--primary);
+}
+
+.btn-outline:hover {
+  background: var(--primary-light);
+  transform: translateY(-2px);
+}
+
+.btn-small {
+  padding: 6px 12px;
+  font-size: 12px;
+}
+
+/* PERFORMANCE CHART */
+.chart-container {
+  height: 300px;
+  position: relative;
+  margin: 20px 0;
+}
+
+/* STUDENTS TABLE */
+.students-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 15px;
+}
+
+.students-table th {
+  background: var(--gray-light);
+  padding: 15px;
+  text-align: left;
+  font-weight: 600;
+  color: var(--dark);
+  font-size: 14px;
+  border-bottom: 2px solid var(--primary-light);
+}
+
+.students-table td {
+  padding: 15px;
+  border-bottom: 1px solid var(--gray-light);
+}
+
+.students-table tr:hover {
+  background: var(--primary-light);
+}
+
+.student-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--primary-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.progress-indicator {
+  width: 100px;
+  height: 8px;
+  background: rgba(0,0,0,0.1);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: 4px;
+}
+
+/* ASSIGNMENTS */
+.assignments-grid {
+  display: grid;
+  gap: 15px;
+}
+
+.assignment-card {
+  background: var(--gray-light);
+  padding: 20px;
+  border-radius: var(--radius-sm);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-left: 4px solid;
+  transition: var(--transition);
+  cursor: pointer;
+}
+
+.assignment-card:hover {
+  transform: translateX(5px);
+  box-shadow: var(--shadow);
+}
+
+.assignment-card.pending { border-left-color: var(--warning); }
+.assignment-card.submitted { border-left-color: var(--success); }
+
+.assignment-info h4 {
+  font-weight: 600;
+  margin-bottom: 5px;
+}
+
+.assignment-meta {
+  display: flex;
+  gap: 15px;
+  font-size: 14px;
+  color: var(--gray);
+}
+
+.assignment-stats {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.submission-count {
+  font-size: 24px;
+  font-weight: 700;
+}
+
+/* ATTENDANCE */
+.attendance-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+  padding: 20px;
+  background: linear-gradient(135deg, var(--primary-light) 0%, #e0e7ff 100%);
+  border-radius: var(--radius);
+}
+
+.attendance-chart {
+  width: 120px;
+  height: 120px;
+  position: relative;
+}
+
+.attendance-percent {
+  font-size: 42px;
+  font-weight: 700;
+  color: var(--primary-dark);
+}
+
+/* QUICK ACTIONS */
+.quick-actions {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 15px;
+}
+
+.action-btn {
+  background: var(--gray-light);
+  padding: 20px;
+  border-radius: var(--radius-sm);
+  text-align: center;
+  cursor: pointer;
+  transition: var(--transition);
+  border: 2px solid transparent;
+}
+
+.action-btn:hover {
+  background: var(--primary-light);
+  border-color: var(--primary);
+  transform: translateY(-3px);
+}
+
+.action-btn i {
+  font-size: 24px;
+  color: var(--primary);
+  margin-bottom: 10px;
+  display: block;
+}
+
+/* MODAL */
+.modal {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(5px);
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+.modal-content {
+  background: white;
+  padding: 40px;
+  border-radius: var(--radius-lg);
+  max-width: 600px;
+  width: 90%;
+  max-height: 90vh;
+  overflow-y: auto;
+  animation: modalSlideIn 0.3s ease;
+}
+
+@keyframes modalSlideIn {
+  from { transform: translateY(-30px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30px;
+}
+
+.close-modal {
+  background: none;
+  border: none;
+  font-size: 24px;
+  cursor: pointer;
+  color: var(--gray);
+}
+
+/* FORM */
+.form-group {
+  margin-bottom: 20px;
+}
+
+.form-label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+
+.form-input, .form-select, .form-textarea {
+  width: 100%;
+  padding: 14px;
+  border: 2px solid var(--gray-light);
+  border-radius: var(--radius-sm);
+  font-family: 'Inter', sans-serif;
+  font-size: 15px;
+  transition: var(--transition);
+}
+
+.form-input:focus, .form-select:focus, .form-textarea:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+}
+
+/* QUESTIONS SECTION */
+.questions-section {
+  margin-top: 30px;
+  padding-top: 20px;
+  border-top: 2px solid var(--gray-light);
+}
+
+.question-item {
+  background: var(--gray-light);
+  padding: 15px;
+  border-radius: var(--radius-sm);
+  margin-bottom: 15px;
+  border-left: 4px solid var(--primary);
+}
+
+.question-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.question-marks {
+  background: var(--primary);
+  color: white;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* NOTIFICATION */
+.notification {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  background: var(--success);
+  color: white;
+  padding: 15px 25px;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  z-index: 1001;
+  animation: slideIn 0.3s ease forwards;
+}
+
+@keyframes slideIn {
+  from { transform: translateX(100%); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+@keyframes slideOut {
+  from { transform: translateX(0); opacity: 1; }
+  to { transform: translateX(100%); opacity: 0; }
+}
+
+/* RESPONSIVE */
+@media (max-width: 1200px) {
+  .main-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .selector-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .header-main {
+    flex-direction: column;
+    gap: 20px;
+  }
+  
+  .selector-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .stats-overview {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  
+  .quick-actions {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .dashboard-header {
+    padding: 20px;
+  }
+  
+  .stats-overview {
+    grid-template-columns: 1fr;
+  }
+  
+  .card {
+    padding: 20px;
+  }
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+  <!-- HEADER -->
+  <header class="dashboard-header">
+    <div class="header-main">
+      <div class="teacher-profile">
+        <div class="profile-avatar">
+          <i class="fas fa-chalkboard-teacher"></i>
+        </div>
+        <div class="profile-info">
+          <h1>Prof. Rajesh Sharma</h1>
+          <p>Associate Professor | Computer Science & Engineering</p>
+          <p style="opacity: 0.8; font-size: 14px; margin-top: 5px;">
+            <i class="fas fa-id-badge"></i> Faculty ID: CS-1012 | <i class="fas fa-calendar-alt"></i> <span id="currentDate"></span>
+          </p>
+        </div>
+      </div>
+      
+      <div class="header-actions">
+        <button class="header-action-btn" onclick="showNotification('Exporting dashboard data...')">
+          <i class="fas fa-file-export"></i> Export
+        </button>
+        <button class="header-action-btn" onclick="refreshAllData()">
+          <i class="fas fa-sync-alt"></i> Refresh
+        </button>
+        <button class="header-action-btn" onclick="openQuickReport()">
+          <i class="fas fa-chart-bar"></i> Quick Report
+        </button>
+      </div>
+    </div>
+    
+    <!-- SELECTORS -->
+    <div class="selector-grid">
+      <div class="selector-card">
+        <label class="selector-label">Select Academic Year</label>
+        <select class="selector-dropdown" id="yearSelect" onchange="updateDashboard()">
+          <option>2023-2024</option>
+          <option>2022-2023</option>
+          <option>2021-2022</option>
+        </select>
+      </div>
+      
+      <div class="selector-card">
+        <label class="selector-label">Select Class</label>
+        <select class="selector-dropdown" id="classSelect" onchange="updateDashboard()">
+          <option>SY Computer Science</option>
+          <option>TY Computer Science</option>
+          <option>SY Information Technology</option>
+          <option>TY Information Technology</option>
+        </select>
+      </div>
+      
+      <div class="selector-card">
+        <label class="selector-label">Select Subject</label>
+        <select class="selector-dropdown" id="subjectSelect" onchange="updateDashboard()">
+          <option value="DBMS">Database Management Systems</option>
+          <option value="OS">Operating Systems</option>
+          <option value="CN">Computer Networks</option>
+          <option value="DSA">Data Structures & Algorithms</option>
+        </select>
+      </div>
+      
+      <div class="selector-card">
+        <label class="selector-label">View Mode</label>
+        <select class="selector-dropdown" id="viewMode" onchange="updateDashboard()">
+          <option>Overview</option>
+          <option>Detailed Analysis</option>
+          <option>Student-wise</option>
+          <option>Topic-wise</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <!-- STATS OVERVIEW -->
+  <div class="stats-overview">
+    <div class="stat-card" onclick="showStudents('all')">
+      <div class="stat-icon">
+        <i class="fas fa-users"></i>
+      </div>
+      <div class="stat-content">
+        <h3 id="totalStudents">0</h3>
+        <p>Total Students</p>
+        <small style="color: var(--gray);" id="totalStudentsSub">Loading...</small>
+      </div>
+    </div>
+    
+    <div class="stat-card" onclick="showStudents('weak')">
+      <div class="stat-icon">
+        <i class="fas fa-exclamation-triangle"></i>
+      </div>
+      <div class="stat-content">
+        <h3 id="weakStudents">0</h3>
+        <p>Need Intervention</p>
+        <small style="color: var(--gray);" id="weakStudentsSub">Below 50% score</small>
+      </div>
+    </div>
+    
+    <div class="stat-card" onclick="showAnalytics()">
+      <div class="stat-icon">
+        <i class="fas fa-chart-line"></i>
+      </div>
+      <div class="stat-content">
+        <h3 id="avgScore">0%</h3>
+        <p>Average Performance</p>
+        <small style="color: var(--success);" id="avgScoreSub">Calculating...</small>
+      </div>
+    </div>
+    
+    <div class="stat-card" onclick="showAssignments()">
+      <div class="stat-icon">
+        <i class="fas fa-tasks"></i>
+      </div>
+      <div class="stat-content">
+        <h3 id="pendingEval">0</h3>
+        <p>Pending Evaluations</p>
+        <small style="color: var(--gray);" id="pendingEvalSub">0 assignments</small>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN GRID -->
+  <div class="main-grid">
+    <!-- LEFT COLUMN -->
+    <div class="left-column">
+      <!-- PERFORMANCE ANALYTICS -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title"><i class="fas fa-chart-bar"></i> Performance Analytics</h2>
+          <div class="card-actions">
+            <button class="btn btn-outline" onclick="exportChart()">
+              <i class="fas fa-download"></i> Export
+            </button>
+            <button class="btn btn-primary" onclick="markAttendance()">
+              <i class="fas fa-calendar-check"></i> Mark Attendance
+            </button>
+          </div>
+        </div>
+        <div class="chart-container">
+          <canvas id="performanceChart"></canvas>
+        </div>
+        <div style="display: flex; justify-content: space-between; margin-top: 20px;">
+          <div>
+            <h4>Top Performers</h4>
+            <p style="color: var(--success); font-size: 14px;" id="topPerformers">Loading...</p>
+          </div>
+          <div>
+            <h4>Need Attention</h4>
+            <p style="color: var(--danger); font-size: 14px;" id="needAttention">Loading...</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- STUDENTS LIST -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title"><i class="fas fa-user-graduate"></i> Student Management</h2>
+          <div class="card-actions">
+            <button class="btn btn-primary" onclick="openStudentModal()">
+              <i class="fas fa-user-plus"></i> Add Student
+            </button>
+            <button class="btn btn-outline" onclick="filterStudents('all')">All</button>
+            <button class="btn btn-outline" onclick="filterStudents('weak')">Weak</button>
+            <button class="btn btn-outline" onclick="filterStudents('good')">Good</button>
+          </div>
+        </div>
+        <div style="overflow-x: auto;">
+          <table class="students-table">
+            <thead>
+              <tr>
+                <th>Student</th>
+                <th>PRN</th>
+                <th>Class</th>
+                <th>Attendance</th>
+                <th>Assignments</th>
+                <th>Internal Test</th>
+                <th>Overall</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="studentsTable">
+              <!-- Will be populated by JavaScript -->
+              <tr>
+                <td colspan="8" style="text-align: center; padding: 40px;">
+                  <i class="fas fa-spinner fa-spin" style="font-size: 24px; color: var(--gray);"></i>
+                  <p style="margin-top: 10px;">Loading students...</p>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT COLUMN -->
+    <div class="right-column">
+      <!-- ASSIGNMENTS -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title"><i class="fas fa-file-alt"></i> Recent Assignments</h2>
+          <button class="btn btn-primary" onclick="openAssignmentModal()">
+            <i class="fas fa-plus"></i> New
+          </button>
+        </div>
+        <div class="assignments-grid" id="assignmentsList">
+          <div style="text-align: center; padding: 30px; color: var(--gray);">
+            <i class="fas fa-file-alt" style="font-size: 48px; margin-bottom: 15px;"></i>
+            <h4>No assignments yet</h4>
+            <p>Create your first assignment</p>
+          </div>
+        </div>
+        <button class="btn btn-outline" style="width: 100%; margin-top: 20px;" onclick="showAllAssignments()">
+          View All Assignments
+        </button>
+      </div>
+
+      <!-- ATTENDANCE OVERVIEW -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title"><i class="fas fa-calendar-check"></i> Attendance Overview</h2>
+          <button class="btn btn-outline btn-small" onclick="viewAttendanceDetails()">
+            <i class="fas fa-list"></i> Details
+          </button>
+        </div>
+        <div class="attendance-summary">
+          <div>
+            <div class="attendance-percent" id="attendancePercent">0%</div>
+            <p>Overall Attendance</p>
+            <small style="color: var(--success);" id="attendanceChange">Calculating...</small>
+          </div>
+          <div class="attendance-chart">
+            <canvas id="attendanceChart"></canvas>
+          </div>
+        </div>
+        <div style="margin-top: 20px;">
+          <h4 style="margin-bottom: 15px;">Subject-wise Attendance</h4>
+          <div style="display: grid; gap: 10px;" id="subjectAttendance">
+            <div style="display: flex; justify-content: space-between;">
+              <span>Loading...</span>
+              <span style="font-weight: 600; color: var(--gray);">0%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- QUICK ACTIONS -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title"><i class="fas fa-bolt"></i> Quick Actions</h2>
+        </div>
+        <div class="quick-actions">
+          <div class="action-btn" onclick="openTestModal()">
+            <i class="fas fa-file-signature"></i>
+            <span>Schedule Test</span>
+          </div>
+          <div class="action-btn" onclick="sendBulkNotice()">
+            <i class="fas fa-bullhorn"></i>
+            <span>Send Notice</span>
+          </div>
+          <div class="action-btn" onclick="generateReport()">
+            <i class="fas fa-chart-pie"></i>
+            <span>Generate Report</span>
+          </div>
+          <div class="action-btn" onclick="openAIAssistant()">
+            <i class="fas fa-robot"></i>
+            <span>AI Assistant</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODALS -->
+<!-- Add Student Modal -->
+<div class="modal" id="studentModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2>Add New Student</h2>
+      <button class="close-modal" onclick="closeModal('studentModal')">&times;</button>
+    </div>
+    <form id="studentForm">
+      <div class="form-group">
+        <label class="form-label">Full Name *</label>
+        <input type="text" class="form-input" placeholder="Enter student's full name" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">PRN / Roll No *</label>
+        <input type="text" class="form-input" placeholder="e.g., CS231001" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email Address</label>
+        <input type="email" class="form-input" placeholder="student@college.edu">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Class *</label>
+        <select class="form-select" required>
+          <option value="">Select Class</option>
+          <option>SY Computer Science</option>
+          <option>TY Computer Science</option>
+          <option>SY Information Technology</option>
+          <option>TY Information Technology</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Phone Number</label>
+        <input type="tel" class="form-input" placeholder="+91 9876543210">
+      </div>
+      <button type="submit" class="btn btn-primary" style="width: 100%; padding: 15px;">
+        <i class="fas fa-user-plus"></i> Add Student
+      </button>
+    </form>
+  </div>
+</div>
+
+<!-- Assignment Modal -->
+<div class="modal" id="assignmentModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2>Create New Assignment</h2>
+      <button class="close-modal" onclick="closeModal('assignmentModal')">&times;</button>
+    </div>
+    <form id="assignmentForm">
+      <div class="form-group">
+        <label class="form-label">Assignment Title *</label>
+        <input type="text" class="form-input" placeholder="e.g., DBMS Normalization Problems" required>
+      </div>
+      
+      <div class="form-group">
+        <label class="form-label">Subject *</label>
+        <select class="form-select" required>
+          <option value="">Select Subject</option>
+          <option>Database Management Systems</option>
+          <option>Operating Systems</option>
+          <option>Computer Networks</option>
+          <option>Data Structures & Algorithms</option>
+        </select>
+      </div>
+      
+      <div class="form-group">
+        <label class="form-label">Due Date *</label>
+        <input type="date" class="form-input" required>
+      </div>
+      
+      <div class="form-group">
+        <label class="form-label">General Instructions</label>
+        <textarea class="form-textarea" rows="3" placeholder="Provide assignment guidelines..."></textarea>
+      </div>
+      
+      <div class="form-group">
+        <label class="form-label">Total Marks *</label>
+        <input type="number" class="form-input" placeholder="20" min="1" required>
+      </div>
+      
+      <!-- Questions Section -->
+      <div class="questions-section">
+        <h3 style="margin-bottom: 20px; display: flex; align-items: center; gap: 10px;">
+          <i class="fas fa-question-circle"></i> Assignment Questions
+        </h3>
+        
+        <div id="questionsContainer">
+          <!-- Questions will be added here -->
+          <div class="question-item" data-question-id="1">
+            <div class="question-header">
+              <span style="font-weight: 600;">Question 1</span>
+              <span class="question-marks">5 Marks</span>
+              <button type="button" class="btn btn-small" onclick="removeQuestion(1)" style="background: var(--danger-light); color: var(--danger);">
+                <i class="fas fa-times"></i>
+              </button>
+            </div>
+            <div style="margin-bottom: 10px;">
+              <label class="form-label">Question Text *</label>
+              <textarea class="form-textarea question-text" rows="3" placeholder="Enter question text..." required></textarea>
+            </div>
+            <div>
+              <label class="form-label">Marks *</label>
+              <input type="number" class="form-input question-marks-input" placeholder="5" min="1" required>
+            </div>
+          </div>
+        </div>
+        
+        <div style="display: flex; gap: 10px; margin-top: 20px;">
+          <button type="button" class="btn btn-outline" onclick="addQuestion()">
+            <i class="fas fa-plus"></i> Add Question
+          </button>
+          <button type="button" class="btn btn-outline" onclick="clearQuestions()">
+            <i class="fas fa-trash"></i> Clear All
+          </button>
+        </div>
+      </div>
+      
+      <button type="submit" class="btn btn-primary" style="width: 100%; padding: 15px; margin-top: 30px;">
+        <i class="fas fa-paper-plane"></i> Create & Distribute Assignment
+      </button>
+    </form>
+  </div>
+</div>
+
+<!-- Test Modal -->
+<div class="modal" id="testModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2>Schedule Internal Test</h2>
+      <button class="close-modal" onclick="closeModal('testModal')">&times;</button>
+    </div>
+    <form id="testForm">
+      <div class="form-group">
+        <label class="form-label">Test Name</label>
+        <input type="text" class="form-input" placeholder="e.g., DBMS Unit Test 2" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Syllabus Coverage</label>
+        <textarea class="form-textarea" rows="3" placeholder="Units/topics to be covered..."></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Date & Time</label>
+        <input type="datetime-local" class="form-input" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Duration</label>
+        <select class="form-select">
+          <option>1 Hour</option>
+          <option>2 Hours</option>
+          <option>3 Hours</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Total Marks</label>
+        <input type="number" class="form-input" placeholder="30" required>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width: 100%; padding: 15px;">
+        <i class="fas fa-calendar-plus"></i> Schedule Test
+      </button>
+    </form>
+  </div>
+</div>
+
+<!-- Attendance Modal -->
+<div class="modal" id="attendanceModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2>Mark Attendance</h2>
+      <button class="close-modal" onclick="closeModal('attendanceModal')">&times;</button>
+    </div>
+    <div id="attendanceList">
+      <!-- Attendance list will be loaded here -->
+    </div>
+    <button class="btn btn-primary" style="width: 100%; margin-top: 20px; padding: 15px;" onclick="saveAttendance()">
+      <i class="fas fa-save"></i> Save Attendance
+    </button>
+  </div>
+</div>
+
+<!-- View Assignment Modal -->
+<div class="modal" id="viewAssignmentModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2 id="viewAssignmentTitle">Assignment Details</h2>
+      <button class="close-modal" onclick="closeModal('viewAssignmentModal')">&times;</button>
+    </div>
+    <div id="assignmentDetails">
+      <!-- Assignment details will be loaded here -->
+    </div>
+  </div>
+</div>
+
+<!-- NOTIFICATION -->
+<div class="notification" id="notification"></div>
+
+<script>
+// Global variables
+let studentsData = [];
+let assignmentsData = [];
+let testsData = [];
+let attendanceData = {};
+let questionCounter = 1;
+let performanceChart, attendanceChart;
+
+// Initialize date
+document.getElementById('currentDate').textContent = new Date().toLocaleDateString('en-US', { 
+  weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' 
+});
+
+// Initialize Charts
+function initializeCharts() {
+  const ctx1 = document.getElementById('performanceChart').getContext('2d');
+  performanceChart = new Chart(ctx1, {
+    type: 'line',
+    data: {
+      labels: ['Unit 1', 'Unit 2', 'Unit 3', 'Unit 4', 'Unit 5'],
+      datasets: [{
+        label: 'Class Average',
+        data: [0, 0, 0, 0, 0],
+        borderColor: '#4f46e5',
+        backgroundColor: 'rgba(79, 70, 229, 0.1)',
+        borderWidth: 3,
+        fill: true,
+        tension: 0.4
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: {
+          position: 'top',
+        }
+      },
+      scales: {
+        y: {
+          beginAtZero: false,
+          min: 0,
+          max: 100,
+          ticks: {
+            callback: function(value) {
+              return value + '%';
+            }
+          }
+        }
+      }
+    }
+  });
+
+  const ctx2 = document.getElementById('attendanceChart').getContext('2d');
+  attendanceChart = new Chart(ctx2, {
+    type: 'doughnut',
+    data: {
+      labels: ['Present', 'Absent'],
+      datasets: [{
+        data: [0, 0],
+        backgroundColor: ['#10b981', '#ef4444'],
+        borderWidth: 0
+      }]
+    },
+    options: {
+      responsive: true,
+      cutout: '70%',
+      plugins: {
+        legend: {
+          display: false
+        }
+      }
+    }
+  });
+}
+
+// ============== STUDENT MANAGEMENT ==============
+
+// Open student modal
+function openStudentModal() {
+  document.getElementById('studentModal').style.display = 'flex';
+}
+
+// Add student form submission
+document.getElementById('studentForm').addEventListener('submit', async function(e) {
+  e.preventDefault();
+  
+  const formData = {
+    name: this.querySelector('input[type="text"]').value,
+    prn: this.querySelectorAll('input[type="text"]')[1].value,
+    email: this.querySelector('input[type="email"]').value,
+    className: this.querySelector('select').value,
+    phone: this.querySelector('input[type="tel"]').value,
+    createdAt: new Date().toISOString()
+  };
+  
+  try {
+    const response = await fetch('http://localhost:3000/api/students', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(formData)
+    });
+    
+    if (response.ok) {
+      showNotification('Student added successfully!');
+      closeModal('studentModal');
+      this.reset();
+      await loadStudents(); // Reload students
+      updateDashboard(); // Update stats
+    } else {
+      showNotification('Failed to add student', 'warning');
+    }
+  } catch (error) {
+    console.error('Error:', error);
+    showNotification('Error connecting to server', 'danger');
+  }
+});
+
+// Load students from server
+async function loadStudents() {
+  try {
+    const className = document.getElementById('classSelect').value;
+    const response = await fetch(`http://localhost:3000/api/students?className=${className}`);
+    
+    if (!response.ok) throw new Error('Failed to load students');
+    
+    studentsData = await response.json();
+    populateStudentsTable();
+    updateStats();
+    updatePerformanceChart();
+    updateAttendanceData();
+  } catch (error) {
+    console.error('Error loading students:', error);
+    document.getElementById('studentsTable').innerHTML = `
+      <tr>
+        <td colspan="8" style="text-align: center; padding: 40px; color: var(--danger);">
+          <i class="fas fa-exclamation-triangle"></i>
+          <p style="margin-top: 10px;">Error loading students</p>
+        </td>
+      </tr>
+    `;
+  }
+}
+
+// Populate students table
+function populateStudentsTable() {
+  const tableBody = document.getElementById('studentsTable');
+  tableBody.innerHTML = '';
+
+  if (studentsData.length === 0) {
+    tableBody.innerHTML = `
+      <tr>
+        <td colspan="8" style="text-align: center; padding: 40px; color: var(--gray);">
+          <i class="fas fa-user-graduate" style="font-size: 24px;"></i>
+          <p style="margin-top: 10px;">No students in this class</p>
+          <button class="btn btn-outline" onclick="openStudentModal()" style="margin-top: 15px;">
+            <i class="fas fa-user-plus"></i> Add First Student
+          </button>
+        </td>
+      </tr>
+    `;
+    return;
+  }
+
+  studentsData.forEach(student => {
+    const attendance = student.attendance || Math.floor(Math.random() * 20) + 80;
+    const assignmentsDone = student.assignmentsDone || Math.floor(Math.random() * 5) + 1;
+    const testScore = student.testScore || Math.floor(Math.random() * 30) + 20;
+    const overall = student.overall || Math.floor((attendance * 0.2) + (assignmentsDone * 10 * 0.3) + (testScore * 0.5));
+    
+    const row = document.createElement('tr');
+    row.innerHTML = `
+      <td>
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <div class="student-avatar">${student.name.charAt(0)}</div>
+          <div>
+            <div>${student.name}</div>
+            <small style="color: var(--gray);">${student.email || 'No email'}</small>
+          </div>
+        </div>
+      </td>
+      <td><strong>${student.prn}</strong></td>
+      <td>${student.className}</td>
+      <td>${attendance}%</td>
+      <td>${assignmentsDone}/10</td>
+      <td>${testScore}/30</td>
+      <td>
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <span style="padding: 4px 10px; border-radius: 12px; background: ${overall >= 70 ? 'var(--success-light)' : overall >= 50 ? 'var(--warning-light)' : 'var(--danger-light)'}; color: ${overall >= 70 ? 'var(--success)' : overall >= 50 ? 'var(--warning)' : 'var(--danger)'};">${overall}%</span>
+          <div class="progress-indicator">
+            <div class="progress-fill" style="width: ${overall}%; background: ${overall >= 70 ? '#10b981' : overall >= 50 ? '#f59e0b' : '#ef4444'};"></div>
+          </div>
+        </div>
+      </td>
+      <td>
+        <button class="btn btn-outline btn-small" onclick="editStudent('${student.id}')">
+          <i class="fas fa-edit"></i>
+        </button>
+      </td>
+    `;
+    tableBody.appendChild(row);
+  });
+}
+
+// Filter students
+function filterStudents(type) {
+  let filteredStudents = studentsData;
+  
+  if (type === 'weak') {
+    filteredStudents = studentsData.filter(s => s.overall < 50);
+    showNotification(`Showing ${filteredStudents.length} weak students`);
+  } else if (type === 'good') {
+    filteredStudents = studentsData.filter(s => s.overall >= 70);
+    showNotification(`Showing ${filteredStudents.length} good performers`);
+  } else {
+    showNotification('Showing all students');
+  }
+  
+  // Update table with filtered data
+  const tableBody = document.getElementById('studentsTable');
+  tableBody.innerHTML = '';
+  
+  filteredStudents.forEach(student => {
+    const row = document.createElement('tr');
+    row.innerHTML = `
+      <td>
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <div class="student-avatar">${student.name.charAt(0)}</div>
+          <span>${student.name}</span>
+        </div>
+      </td>
+      <td><strong>${student.prn}</strong></td>
+      <td>${student.className}</td>
+      <td>${student.attendance || 85}%</td>
+      <td>${student.assignmentsDone || 5}/10</td>
+      <td>${student.testScore || 25}/30</td>
+      <td>
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <span style="padding: 4px 10px; border-radius: 12px; background: var(--gray-light);">${student.overall || 75}%</span>
+        </div>
+      </td>
+      <td>
+        <button class="btn btn-outline btn-small" onclick="editStudent('${student.id}')">
+          <i class="fas fa-edit"></i>
+        </button>
+      </td>
+    `;
+    tableBody.appendChild(row);
+  });
+}
+
+// ============== ASSIGNMENT QUESTIONS MANAGEMENT ==============
+
+function addQuestion() {
+  questionCounter++;
+  const questionsContainer = document.getElementById('questionsContainer');
+  
+  const questionDiv = document.createElement('div');
+  questionDiv.className = 'question-item';
+  questionDiv.setAttribute('data-question-id', questionCounter);
+  
+  questionDiv.innerHTML = `
+    <div class="question-header">
+      <span style="font-weight: 600;">Question ${questionCounter}</span>
+      <span class="question-marks">0 Marks</span>
+      <button type="button" class="btn btn-small" onclick="removeQuestion(${questionCounter})" style="background: var(--danger-light); color: var(--danger);">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    <div style="margin-bottom: 10px;">
+      <label class="form-label">Question Text *</label>
+      <textarea class="form-textarea question-text" rows="3" placeholder="Enter question text..." oninput="updateQuestionMarks(${questionCounter})" required></textarea>
+    </div>
+    <div>
+      <label class="form-label">Marks *</label>
+      <input type="number" class="form-input question-marks-input" placeholder="5" min="1" oninput="updateQuestionMarks(${questionCounter})" required>
+    </div>
+  `;
+  
+  questionsContainer.appendChild(questionDiv);
+}
+
+function removeQuestion(questionId) {
+  const questionElement = document.querySelector(`[data-question-id="${questionId}"]`);
+  if (questionElement) {
+    questionElement.remove();
+    updateQuestionNumbers();
+  }
+}
+
+function updateQuestionNumbers() {
+  const questions = document.querySelectorAll('.question-item');
+  questions.forEach((question, index) => {
+    const questionNumber = index + 1;
+    question.setAttribute('data-question-id', questionNumber);
+    const header = question.querySelector('.question-header span:first-child');
+    header.textContent = `Question ${questionNumber}`;
+  });
+  questionCounter = questions.length;
+}
+
+function updateQuestionMarks(questionId) {
+  const questionElement = document.querySelector(`[data-question-id="${questionId}"]`);
+  if (questionElement) {
+    const marksInput = questionElement.querySelector('.question-marks-input');
+    const marksDisplay = questionElement.querySelector('.question-marks');
+    marksDisplay.textContent = `${marksInput.value || 0} Marks`;
+  }
+}
+
+function clearQuestions() {
+  const questionsContainer = document.getElementById('questionsContainer');
+  questionsContainer.innerHTML = '';
+  questionCounter = 0;
+  addQuestion(); // Add one default question
+}
+
+// ============== ASSIGNMENT FORM SUBMISSION ==============
+
+document.getElementById('assignmentForm').addEventListener('submit', async function(e) {
+  e.preventDefault();
+  
+  // Collect form data
+  const title = this.querySelector('input[type="text"]').value;
+  const subject = this.querySelector('select').value;
+  const dueDate = this.querySelector('input[type="date"]').value;
+  const instructions = this.querySelector('textarea').value;
+  const totalMarks = this.querySelector('input[type="number"]').value;
+  
+  // Collect questions
+  const questions = [];
+  const questionElements = document.querySelectorAll('.question-item');
+  questionElements.forEach((questionElement, index) => {
+    const questionText = questionElement.querySelector('.question-text').value;
+    const marks = questionElement.querySelector('.question-marks-input').value;
+    
+    if (questionText && marks) {
+      questions.push({
+        questionNumber: index + 1,
+        text: questionText,
+        marks: parseInt(marks)
+      });
+    }
+  });
+  
+  if (questions.length === 0) {
+    showNotification('Please add at least one question!', 'warning');
+    return;
+  }
+  
+  const assignmentData = {
+    title,
+    subject,
+    dueDate,
+    instructions,
+    totalMarks: parseInt(totalMarks),
+    questions,
+    className: document.getElementById('classSelect').value,
+    createdAt: new Date().toISOString()
+  };
+  
+  try {
+    const response = await fetch('http://localhost:3000/api/assignments', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(assignmentData)
+    });
+    
+    if (response.ok) {
+      showNotification('Assignment created and sent to students!');
+      closeModal('assignmentModal');
+      this.reset();
+      clearQuestions();
+      addQuestion();
+      await loadAssignments();
+      updateDashboard();
+    } else {
+      showNotification('Failed to create assignment', 'warning');
+    }
+  } catch (error) {
+    console.error('Error:', error);
+    showNotification('Error connecting to server', 'danger');
+  }
+});
+
+// Load assignments
+async function loadAssignments() {
+  try {
+    const className = document.getElementById('classSelect').value;
+    const response = await fetch(`http://localhost:3000/api/assignments?className=${className}`);
+    
+    if (response.ok) {
+      assignmentsData = await response.json();
+      updateAssignmentsList();
+    }
+  } catch (error) {
+    console.error('Error loading assignments:', error);
+  }
+}
+
+function updateAssignmentsList() {
+  const assignmentsList = document.getElementById('assignmentsList');
+  assignmentsList.innerHTML = '';
+  
+  if (assignmentsData.length === 0) {
+    assignmentsList.innerHTML = `
+      <div style="text-align: center; padding: 30px; color: var(--gray);">
+        <i class="fas fa-file-alt" style="font-size: 48px; margin-bottom: 15px;"></i>
+        <h4>No assignments yet</h4>
+        <p>Create your first assignment</p>
+      </div>
+    `;
+    return;
+  }
+  
+  const recentAssignments = assignmentsData.slice(0, 3);
+  
+  recentAssignments.forEach(assignment => {
+    const dueDate = new Date(assignment.dueDate);
+    const daysLeft = Math.ceil((dueDate - new Date()) / (1000 * 60 * 60 * 24));
+    const totalQuestions = assignment.questions ? assignment.questions.length : 0;
+    
+    const assignmentCard = document.createElement('div');
+    assignmentCard.className = 'assignment-card pending';
+    assignmentCard.onclick = () => viewAssignmentDetails(assignment.id);
+    
+    assignmentCard.innerHTML = `
+      <div class="assignment-info">
+        <h4>${assignment.subject} - ${assignment.title}</h4>
+        <div class="assignment-meta">
+          <span><i class="far fa-calendar-alt"></i> Due: ${dueDate.toLocaleDateString()}</span>
+          <span><i class="fas fa-question-circle"></i> ${totalQuestions} Questions</span>
+          <span><i class="fas fa-star"></i> ${assignment.totalMarks} Marks</span>
+        </div>
+      </div>
+      <div class="assignment-stats">
+        <div class="submission-count" style="color: ${daysLeft < 3 ? 'var(--danger)' : daysLeft < 7 ? 'var(--warning)' : 'var(--success)'};">
+          ${daysLeft > 0 ? daysLeft + 'd' : 'Today'}
+        </div>
+        <div>
+          <div class="progress-indicator">
+            <div class="progress-fill" style="width: 0%; background: var(--warning);"></div>
+          </div>
+          <small>0% submitted</small>
+        </div>
+      </div>
+    `;
+    
+    assignmentsList.appendChild(assignmentCard);
+  });
+}
+
+// ============== ATTENDANCE MANAGEMENT ==============
+
+function markAttendance() {
+  const className = document.getElementById('classSelect').value;
+  const subject = document.getElementById('subjectSelect').value;
+  
+  if (!className || !subject) {
+    showNotification('Please select class and subject first', 'warning');
+    return;
+  }
+  
+  let attendanceHTML = `
+    <h3 style="margin-bottom: 20px;">${subject} - ${className}</h3>
+    <p style="margin-bottom: 20px; color: var(--gray);">Mark attendance for today: ${new Date().toLocaleDateString()}</p>
+    <div style="max-height: 300px; overflow-y: auto;">
+  `;
+  
+  studentsData.forEach(student => {
+    attendanceHTML += `
+      <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px; border-bottom: 1px solid var(--gray-light);">
+        <div>
+          <strong>${student.name}</strong>
+          <div style="font-size: 14px; color: var(--gray);">${student.prn}</div>
+        </div>
+        <div style="display: flex; gap: 10px;">
+          <button class="btn btn-small" onclick="toggleAttendance(this, '${student.id}', true)" style="background: var(--success-light); color: var(--success);">
+            <i class="fas fa-check"></i> Present
+          </button>
+          <button class="btn btn-small" onclick="toggleAttendance(this, '${student.id}', false)" style="background: var(--danger-light); color: var(--danger);">
+            <i class="fas fa-times"></i> Absent
+          </button>
+        </div>
+      </div>
+    `;
+  });
+  
+  attendanceHTML += `</div>`;
+  
+  document.getElementById('attendanceList').innerHTML = attendanceHTML;
+  document.getElementById('attendanceModal').style.display = 'flex';
+}
+
+function toggleAttendance(button, studentId, isPresent) {
+  const buttons = button.parentElement.querySelectorAll('button');
+  buttons.forEach(btn => {
+    btn.style.background = 'var(--gray-light)';
+    btn.style.color = 'var(--gray)';
+  });
+  
+  button.style.background = isPresent ? 'var(--success-light)' : 'var(--danger-light)';
+  button.style.color = isPresent ? 'var(--success)' : 'var(--danger)';
+  
+  if (!attendanceData[studentId]) {
+    attendanceData[studentId] = {};
+  }
+  
+  attendanceData[studentId].status = isPresent ? 'present' : 'absent';
+  attendanceData[studentId].date = new Date().toISOString();
+}
+
+async function saveAttendance() {
+  const className = document.getElementById('classSelect').value;
+  const subject = document.getElementById('subjectSelect').value;
+  const date = new Date().toISOString();
+  
+  const attendanceRecords = Object.keys(attendanceData).map(studentId => ({
+    studentId,
+    className,
+    subject,
+    date,
+    status: attendanceData[studentId].status,
+    studentName: studentsData.find(s => s.id === studentId)?.name || 'Unknown'
+  }));
+  
+  try {
+    const response = await fetch('http://localhost:3000/api/attendance', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ records: attendanceRecords })
+    });
+    
+    if (response.ok) {
+      showNotification('Attendance saved successfully!');
+      closeModal('attendanceModal');
+      updateAttendanceData();
+    } else {
+      showNotification('Failed to save attendance', 'warning');
+    }
+  } catch (error) {
+    console.error('Error:', error);
+    showNotification('Error saving attendance', 'danger');
+  }
+}
+
+function updateAttendanceData() {
+  if (studentsData.length === 0) {
+    document.getElementById('attendancePercent').textContent = '0%';
+    attendanceChart.data.datasets[0].data = [0, 0];
+    attendanceChart.update();
+    return;
+  }
+  
+  const totalStudents = studentsData.length;
+  const presentCount = Math.floor(totalStudents * 0.85); // Example: 85% attendance
+  const absentCount = totalStudents - presentCount;
+  
+  const attendancePercent = Math.round((presentCount / totalStudents) * 100);
+  
+  document.getElementById('attendancePercent').textContent = `${attendancePercent}%`;
+  attendanceChart.data.datasets[0].data = [presentCount, absentCount];
+  attendanceChart.update();
+  
+  // Update subject-wise attendance
+  const subjects = ['DBMS', 'OS', 'CN', 'DSA'];
+  const subjectAttendanceHTML = subjects.map(subject => {
+    const percent = Math.floor(Math.random() * 15) + 80; // Random between 80-95%
+    const color = percent >= 85 ? 'var(--success)' : percent >= 75 ? 'var(--warning)' : 'var(--danger)';
+    return `
+      <div style="display: flex; justify-content: space-between;">
+        <span>${subject}</span>
+        <span style="font-weight: 600; color: ${color};">${percent}%</span>
+      </div>
+    `;
+  }).join('');
+  
+  document.getElementById('subjectAttendance').innerHTML = subjectAttendanceHTML;
+}
+
+// ============== STATS AND DASHBOARD UPDATES ==============
+
+function updateStats() {
+  if (studentsData.length === 0) {
+    document.getElementById('totalStudents').textContent = '0';
+    document.getElementById('weakStudents').textContent = '0';
+    document.getElementById('avgScore').textContent = '0%';
+    document.getElementById('pendingEval').textContent = '0';
+    
+    document.getElementById('totalStudentsSub').textContent = 'No students';
+    document.getElementById('weakStudentsSub').textContent = 'Below 50% score';
+    document.getElementById('avgScoreSub').textContent = 'No data';
+    document.getElementById('pendingEvalSub').textContent = '0 assignments';
+    
+    document.getElementById('topPerformers').textContent = 'No data';
+    document.getElementById('needAttention').textContent = 'No data';
+    return;
+  }
+  
+  const totalStudents = studentsData.length;
+  const weakStudents = studentsData.filter(s => (s.overall || 75) < 50).length;
+  const avgScore = Math.round(studentsData.reduce((sum, s) => sum + (s.overall || 75), 0) / totalStudents);
+  
+  document.getElementById('totalStudents').textContent = totalStudents;
+  document.getElementById('weakStudents').textContent = weakStudents;
+  document.getElementById('avgScore').textContent = `${avgScore}%`;
+  document.getElementById('pendingEval').textContent = assignmentsData.length;
+  
+  document.getElementById('totalStudentsSub').textContent = `${totalStudents} in class`;
+  document.getElementById('weakStudentsSub').textContent = `${Math.round((weakStudents/totalStudents)*100)}% of class`;
+  document.getElementById('avgScoreSub').textContent = 'Class average';
+  document.getElementById('pendingEvalSub').textContent = `${assignmentsData.length} assignments`;
+  
+  // Update top performers and need attention
+  const sortedStudents = [...studentsData].sort((a, b) => (b.overall || 75) - (a.overall || 75));
+  const topPerformers = sortedStudents.slice(0, 2).map(s => `${s.prn} (${s.overall || 75}%)`).join(' • ');
+  const needAttention = sortedStudents.slice(-2).map(s => `${s.prn} (${s.overall || 75}%)`).join(' • ');
+  
+  document.getElementById('topPerformers').textContent = topPerformers || 'None';
+  document.getElementById('needAttention').textContent = needAttention || 'None';
+}
+
+function updatePerformanceChart() {
+  if (studentsData.length === 0) {
+    performanceChart.data.datasets[0].data = [0, 0, 0, 0, 0];
+    performanceChart.update();
+    return;
+  }
+  
+  const unitScores = [
+    Math.floor(Math.random() * 20) + 70,
+    Math.floor(Math.random() * 20) + 65,
+    Math.floor(Math.random() * 20) + 75,
+    Math.floor(Math.random() * 20) + 68,
+    Math.floor(Math.random() * 20) + 72
+  ];
+  
+  performanceChart.data.datasets[0].data = unitScores;
+  performanceChart.update();
+}
+
+// ============== OTHER FUNCTIONS ==============
+
+function refreshAllData() {
+  loadStudents();
+  loadAssignments();
+  showNotification('Refreshing all data...');
+}
+
+function updateDashboard() {
+  loadStudents();
+  loadAssignments();
+  showNotification(`Dashboard updated for ${document.getElementById('classSelect').value}`);
+}
+
+function openAssignmentModal() {
+  document.getElementById('assignmentModal').style.display = 'flex';
+}
+
+function openTestModal() {
+  document.getElementById('testModal').style.display = 'flex';
+}
+
+function closeModal(modalId) {
+  document.getElementById(modalId).style.display = 'none';
+}
+
+// Test form submission
+document.getElementById('testForm').addEventListener('submit', async function(e) {
+  e.preventDefault();
+  
+  const testData = {
+    name: this.querySelector('input[type="text"]').value,
+    syllabus: this.querySelector('textarea').value,
+    dateTime: this.querySelector('input[type="datetime-local"]').value,
+    duration: this.querySelector('select').value,
+    marks: this.querySelector('input[type="number"]').value,
+    className: document.getElementById('classSelect').value,
+    subject: document.getElementById('subjectSelect').value
+  };
+  
+  try {
+    const response = await fetch('http://localhost:3000/api/tests', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(testData)
+    });
+    
+    if (response.ok) {
+      showNotification('Test scheduled and students notified!');
+      closeModal('testModal');
+      this.reset();
+    } else {
+      showNotification('Failed to schedule test', 'warning');
+    }
+  } catch (error) {
+    console.error('Error:', error);
+    showNotification('Error connecting to server', 'danger');
+  }
+});
+
+// Send notice function
+async function sendBulkNotice() {
+  const noticeText = prompt('Enter notice for students:');
+  if (!noticeText) return;
+  
+  const noticeData = {
+    message: noticeText,
+    className: document.getElementById('classSelect').value,
+    subject: document.getElementById('subjectSelect').value
+  };
+  
+  try {
+    const response = await fetch('http://localhost:3000/api/notices', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(noticeData)
+    });
+    
+    if (response.ok) {
+      showNotification('Notice sent to all students!');
+    } else {
+      showNotification('Failed to send notice', 'warning');
+    }
+  } catch (error) {
+    console.error('Error:', error);
+    showNotification('Error connecting to server', 'danger');
+  }
+}
+
+// View assignment details
+async function viewAssignmentDetails(assignmentId) {
+  const assignment = assignmentsData.find(a => a.id === assignmentId);
+  
+  if (!assignment) {
+    showNotification('Assignment not found', 'warning');
+    return;
+  }
+  
+  const dueDate = new Date(assignment.dueDate);
+  const createdAt = new Date(assignment.createdAt);
+  
+  let questionsHTML = '';
+  if (assignment.questions && assignment.questions.length > 0) {
+    assignment.questions.forEach((q, index) => {
+      questionsHTML += `
+        <div class="question-item">
+          <div class="question-header">
+            <span style="font-weight: 600;">Q${index + 1}: ${q.text.substring(0, 50)}${q.text.length > 50 ? '...' : ''}</span>
+            <span class="question-marks">${q.marks} Marks</span>
+          </div>
+          <div style="margin-top: 8px;">
+            <strong>Full Question:</strong>
+            <p>${q.text}</p>
+          </div>
+        </div>
+      `;
+    });
+  } else {
+    questionsHTML = '<p>No questions added</p>';
+  }
+  
+  document.getElementById('viewAssignmentTitle').textContent = `${assignment.subject} - ${assignment.title}`;
+  
+  document.getElementById('assignmentDetails').innerHTML = `
+    <div style="margin-bottom: 25px;">
+      <div style="display: flex; justify-content: space-between; margin-bottom: 15px;">
+        <div>
+          <h4 style="color: var(--primary); margin-bottom: 5px;">${assignment.title}</h4>
+          <p><strong>Subject:</strong> ${assignment.subject}</p>
+          <p><strong>Class:</strong> ${assignment.className}</p>
+        </div>
+        <div style="text-align: right;">
+          <div style="font-size: 32px; font-weight: 700; color: var(--primary);">${assignment.totalMarks}</div>
+          <p>Total Marks</p>
+        </div>
+      </div>
+      
+      <div style="background: var(--gray-light); padding: 15px; border-radius: var(--radius-sm); margin-bottom: 20px;">
+        <h5 style="margin-bottom: 10px;"><i class="fas fa-info-circle"></i> Instructions</h5>
+        <p>${assignment.instructions || 'No specific instructions provided.'}</p>
+      </div>
+      
+      <div style="display: flex; gap: 20px; margin-bottom: 20px;">
+        <div>
+          <p><strong><i class="far fa-calendar-plus"></i> Created:</strong> ${createdAt.toLocaleDateString()}</p>
+        </div>
+        <div>
+          <p><strong><i class="far fa-calendar-alt"></i> Due Date:</strong> ${dueDate.toLocaleDateString()}</p>
+        </div>
+        <div>
+          <p><strong><i class="fas fa-question-circle"></i> Questions:</strong> ${assignment.questions ? assignment.questions.length : 0}</p>
+        </div>
+      </div>
+    </div>
+    
+    <div class="questions-section">
+      <h4 style="margin-bottom: 15px;"><i class="fas fa-list-ol"></i> Questions (${assignment.questions ? assignment.questions.length : 0})</h4>
+      ${questionsHTML}
+    </div>
+  `;
+  
+  document.getElementById('viewAssignmentModal').style.display = 'flex';
+}
+
+// View attendance details
+function viewAttendanceDetails() {
+  showNotification('Opening attendance details...');
+}
+
+// Edit student
+function editStudent(studentId) {
+  const student = studentsData.find(s => s.id === studentId);
+  if (student) {
+    const newName = prompt('Enter new name:', student.name);
+    if (newName) {
+      showNotification(`Updated ${student.name} to ${newName}`);
+      // In real implementation, you would send PUT request to server
+    }
+  }
+}
+
+// Other functions
+function showNotification(message, type = 'success') {
+  const notification = document.getElementById('notification');
+  const icon = type === 'success' ? 'fa-check-circle' : 
+               type === 'warning' ? 'fa-exclamation-triangle' : 'fa-info-circle';
+  
+  notification.innerHTML = `
+    <i class="fas ${icon}"></i>
+    <span>${message}</span>
+  `;
+  
+  notification.style.display = 'flex';
+  notification.style.background = type === 'success' ? '#10b981' : 
+                                 type === 'warning' ? '#f59e0b' : '#3b82f6';
+  
+  setTimeout(() => {
+    notification.style.animation = 'slideOut 0.3s ease forwards';
+    setTimeout(() => {
+      notification.style.display = 'none';
+      notification.style.animation = '';
+    }, 300);
+  }, 3000);
+}
+
+function showStudents(type) {
+  const message = type === 'all' ? 'Showing all students' : 'Showing students needing intervention';
+  showNotification(message);
+}
+
+function showAnalytics() {
+  showNotification('Opening detailed analytics dashboard...');
+}
+
+function showAssignments() {
+  showNotification('Opening assignments dashboard...');
+}
+
+function exportChart() {
+  showNotification('Chart exported as PNG');
+}
+
+function showAllAssignments() {
+  showNotification('Opening all assignments view...');
+}
+
+function generateReport() {
+  showNotification('Generating comprehensive class report...');
+}
+
+function openAIAssistant() {
+  showNotification('Opening AI Teaching Assistant...');
+}
+
+function openQuickReport() {
+  showNotification('Generating quick report...');
+}
+
+// ============== INITIALIZATION ==============
+
+document.addEventListener('DOMContentLoaded', function() {
+  initializeCharts();
+  addQuestion(); // Add first question by default
+  loadStudents();
+  loadAssignments();
+  
+  // Close modals on outside click
+  window.addEventListener('click', function(e) {
+    if (e.target.classList.contains('modal')) {
+      e.target.style.display = 'none';
+    }
+  });
+});
+</script>
+</body>
+</html>

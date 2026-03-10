@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Study-Buddy | Advanced Note Analyzer</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: white;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .header h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            font-weight: 300;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 900px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .card-title {
+            font-size: 1.8rem;
+            color: #4a5568;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-title i {
+            color: #667eea;
+        }
+
+        textarea {
+            width: 100%;
+            height: 250px;
+            padding: 20px;
+            border: 2px solid #e2e8f0;
+            border-radius: 15px;
+            font-size: 1rem;
+            font-family: 'Roboto', sans-serif;
+            resize: vertical;
+            transition: border-color 0.3s ease;
+            line-height: 1.6;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .upload-area {
+            margin: 20px 0;
+            padding: 25px;
+            border: 3px dashed #cbd5e0;
+            border-radius: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .upload-area:hover {
+            border-color: #667eea;
+            background-color: #f7fafc;
+        }
+
+        .upload-icon {
+            font-size: 3rem;
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat-box {
+            background: #f7fafc;
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+            border-left: 4px solid #667eea;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #4a5568;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: #718096;
+            margin-top: 5px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+            flex: 1;
+            min-width: 180px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-secondary {
+            background: #e2e8f0;
+            color: #4a5568;
+        }
+
+        .btn-secondary:hover {
+            background: #cbd5e0;
+        }
+
+        .analysis-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            border-bottom: 2px solid #e2e8f0;
+            margin-bottom: 25px;
+        }
+
+        .tab {
+            padding: 15px 25px;
+            background: none;
+            border: none;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #718096;
+            cursor: pointer;
+            position: relative;
+            transition: color 0.3s ease;
+        }
+
+        .tab.active {
+            color: #667eea;
+        }
+
+        .tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            border-radius: 2px;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .keyword-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 15px;
+        }
+
+        .keyword {
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-weight: 600;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.2);
+        }
+
+        .question-item {
+            background: #f7fafc;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            border-left: 4px solid #764ba2;
+        }
+
+        .concept-item {
+            background: #f7fafc;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            border-left: 4px solid #667eea;
+        }
+
+        .concept-term {
+            font-weight: 700;
+            color: #4a5568;
+            margin-bottom: 8px;
+            font-size: 1.1rem;
+        }
+
+        .loader {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .spinner {
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .alert {
+            padding: 15px 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .alert-success {
+            background-color: #c6f6d5;
+            color: #22543d;
+            border-left: 4px solid #38a169;
+        }
+
+        .alert-error {
+            background-color: #fed7d7;
+            color: #742a2a;
+            border-left: 4px solid #e53e3e;
+        }
+
+        .ai-features {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .ai-feature {
+            background: #f7fafc;
+            padding: 15px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .ai-feature:hover {
+            background: #e2e8f0;
+        }
+
+        .ai-feature i {
+            color: #667eea;
+            font-size: 1.5rem;
+        }
+
+        .ai-feature input[type="checkbox"] {
+            margin-left: auto;
+            width: 20px;
+            height: 20px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 20px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            width: 0%;
+            transition: width 1s ease;
+        }
+
+        .footer {
+            text-align: center;
+            color: white;
+            margin-top: 40px;
+            opacity: 0.8;
+        }
+
+        .highlight {
+            background-color: #fffacd;
+            padding: 2px 5px;
+            border-radius: 3px;
+        }
+
+        .bullet-list {
+            padding-left: 20px;
+            margin-top: 10px;
+        }
+
+        .bullet-list li {
+            margin-bottom: 8px;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-graduation-cap"></i> Study-Buddy Note Analyzer</h1>
+            <p>Transform your notes into powerful study material with AI-powered analysis</p>
+        </div>
+
+        <div class="main-content">
+            <div class="card">
+                <h2 class="card-title"><i class="fas fa-edit"></i> Your Notes</h2>
+                
+                <div class="alert alert-success" id="successAlert"></div>
+                <div class="alert alert-error" id="errorAlert"></div>
+                
+                <textarea id="notes" placeholder="Paste your notes here or upload a file...">Enter your text here .</textarea>
+                
+                <div class="upload-area" onclick="document.getElementById('fileInput').click()">
+                    <div class="upload-icon">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                    </div>
+                    <p><strong>Upload Notes File</strong></p>
+                    <p>Click to upload a text file (.txt) or drag and drop</p>
+                    <input type="file" id="fileInput" class="file-input" accept=".txt">
+                </div>
+                
+                <div class="stats">
+                    <div class="stat-box">
+                        <div class="stat-value" id="wordCount">0</div>
+                        <div class="stat-label">Words</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-value" id="sentenceCount">0</div>
+                        <div class="stat-label">Sentences</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-value" id="paragraphCount">0</div>
+                        <div class="stat-label">Paragraphs</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-value" id="readingTime">0</div>
+                        <div class="stat-label">Min Read</div>
+                    </div>
+                </div>
+                
+                <div class="ai-features">
+                    <div class="ai-feature">
+                        <i class="fas fa-brain"></i>
+                        <span>Enable AI Analysis</span>
+                        <input type="checkbox" id="aiToggle" checked>
+                    </div>
+                    <div class="ai-feature">
+                        <i class="fas fa-question-circle"></i>
+                        <span>Generate Questions</span>
+                        <input type="checkbox" id="questionsToggle" checked>
+                    </div>
+                    <div class="ai-feature">
+                        <i class="fas fa-key"></i>
+                        <span>Extract Keywords</span>
+                        <input type="checkbox" id="keywordsToggle" checked>
+                    </div>
+                    <div class="ai-feature">
+                        <i class="fas fa-sun"></i>
+                        <span>Simplify Concepts</span>
+                        <input type="checkbox" id="conceptsToggle" checked>
+                    </div>
+                </div>
+                
+                <div class="button-group">
+                    <button class="btn btn-primary" onclick="analyzeNotes()" id="analyzeBtn">
+                        <i class="fas fa-magic"></i> Analyze Notes
+                    </button>
+                    <button class="btn btn-secondary" onclick="clearNotes()">
+                        <i class="fas fa-trash-alt"></i> Clear
+                    </button>
+                    <button class="btn btn-secondary" onclick="exportNotes()">
+                        <i class="fas fa-download"></i> Export
+                    </button>
+                </div>
+                
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                
+                <div class="loader" id="loader">
+                    <div class="spinner"></div>
+                    <p>Analyzing your notes with AI. This may take a moment...</p>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h2 class="card-title"><i class="fas fa-chart-bar"></i> Analysis Results</h2>
+                
+                <div class="analysis-tabs">
+                    <button class="tab active" onclick="switchTab('summary')">Summary</button>
+                    <button class="tab" onclick="switchTab('keywords')">Keywords</button>
+                    <button class="tab" onclick="switchTab('questions')">Questions</button>
+                    <button class="tab" onclick="switchTab('concepts')">Concepts</button>
+                    <button class="tab" onclick="switchTab('details')">Details</button>
+                </div>
+                
+                <div class="tab-content active" id="summary-tab">
+                    <h3><i class="fas fa-file-contract"></i> AI Summary</h3>
+                    <p id="summaryText">Your notes summary will appear here after analysis.</p>
+                </div>
+                
+                <div class="tab-content" id="keywords-tab">
+                    <h3><i class="fas fa-tags"></i> Key Terms & Topics</h3>
+                    <div class="keyword-container" id="keywordsList">
+                        <!-- Keywords will be populated here -->
+                    </div>
+                </div>
+                
+                <div class="tab-content" id="questions-tab">
+                    <h3><i class="fas fa-question-circle"></i> Exam Questions</h3>
+                    <div id="questionsList">
+                        <!-- Questions will be populated here -->
+                    </div>
+                </div>
+                
+                <div class="tab-content" id="concepts-tab">
+                    <h3><i class="fas fa-lightbulb"></i> Simplified Concepts</h3>
+                    <div id="conceptsList">
+                        <!-- Concepts will be populated here -->
+                    </div>
+                </div>
+                
+                <div class="tab-content" id="details-tab">
+                    <h3><i class="fas fa-info-circle"></i> Detailed Analysis</h3>
+                    <div id="detailedAnalysis">
+                        <!-- Detailed stats will be populated here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>Study-Buddy Note Analyzer &copy; 2023 | Powered by Advanced AI Algorithms</p>
+            <p>For best results, ensure your notes are clear and well-structured</p>
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const notesInput = document.getElementById('notes');
+        const fileInput = document.getElementById('fileInput');
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        const loader = document.getElementById('loader');
+        const progressFill = document.getElementById('progressFill');
+        
+        // Stats elements
+        const wordCountEl = document.getElementById('wordCount');
+        const sentenceCountEl = document.getElementById('sentenceCount');
+        const paragraphCountEl = document.getElementById('paragraphCount');
+        const readingTimeEl = document.getElementById('readingTime');
+        
+        // Alert elements
+        const successAlert = document.getElementById('successAlert');
+        const errorAlert = document.getElementById('errorAlert');
+        
+        // Output elements
+        const summaryText = document.getElementById('summaryText');
+        const keywordsList = document.getElementById('keywordsList');
+        const questionsList = document.getElementById('questionsList');
+        const conceptsList = document.getElementById('conceptsList');
+        const detailedAnalysis = document.getElementById('detailedAnalysis');
+        
+        // AI Toggles
+        const aiToggle = document.getElementById('aiToggle');
+        const questionsToggle = document.getElementById('questionsToggle');
+        const keywordsToggle = document.getElementById('keywordsToggle');
+        const conceptsToggle = document.getElementById('conceptsToggle');
+        
+        // Initialize with sample data
+        document.addEventListener('DOMContentLoaded', function() {
+            updateStats();
+            loadSampleData();
+        });
+        
+        // Update real-time statistics
+        notesInput.addEventListener('input', updateStats);
+        
+        // File upload functionality
+        fileInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            
+            const fileType = file.type;
+            const fileName = file.name.toLowerCase();
+            
+            if (fileType === 'text/plain' || fileName.endsWith('.txt')) {
+                readTextFile(file);
+            } else {
+                showError('Please upload a text file (.txt)');
+            }
+        });
+        
+        function readTextFile(file) {
+            const reader = new FileReader();
+            
+            reader.onload = function(e) {
+                notesInput.value = e.target.result;
+                updateStats();
+                showSuccess(`File "${file.name}" loaded successfully!`);
+            };
+            
+            reader.onerror = function() {
+                showError('Error reading the file. Please try again.');
+            };
+            
+            reader.readAsText(file);
+        }
+        
+        // Update statistics function
+        function updateStats() {
+            const text = notesInput.value.trim();
+            
+            // Word count
+            const words = text === '' ? 0 : text.trim().split(/\s+/).length;
+            wordCountEl.textContent = words.toLocaleString();
+            
+            // Sentence count
+            const sentences = text === '' ? 0 : text.split(/[.!?]+/).filter(s => s.trim() !== '').length;
+            sentenceCountEl.textContent = sentences;
+            
+            // Paragraph count
+            const paragraphs = text === '' ? 0 : text.split(/\n+/).filter(p => p.trim() !== '').length;
+            paragraphCountEl.textContent = paragraphs;
+            
+            // Reading time (assuming 200 words per minute)
+            const readingTime = Math.ceil(words / 200);
+            readingTimeEl.textContent = readingTime;
+        }
+        
+        // Tab switching function
+        function switchTab(tabName) {
+            // Remove active class from all tabs
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            
+            // Add active class to selected tab
+            document.querySelector(`[onclick="switchTab('${tabName}')"]`).classList.add('active');
+            document.getElementById(`${tabName}-tab`).classList.add('active');
+        }
+        
+        // Main analysis function with AI integration
+        async function analyzeNotes() {
+            const text = notesInput.value.trim();
+            
+            if (text === '') {
+                showError('Please enter some notes to analyze.');
+                return;
+            }
+            
+            // Show loader and reset progress
+            loader.style.display = 'block';
+            progressFill.style.width = '0%';
+            analyzeBtn.disabled = true;
+            
+            try {
+                // Start progress
+                progressFill.style.width = '30%';
+                
+                // Prepare analysis options
+                const aiEnabled = aiToggle.checked;
+                const generateQuestions = questionsToggle.checked;
+                const extractKeywords = keywordsToggle.checked;
+                const simplifyConcepts = conceptsToggle.checked;
+                
+                // Check if any AI feature is enabled
+                const hasAIEnabled = aiEnabled || generateQuestions || extractKeywords || simplifyConcepts;
+                
+                let analysis;
+                
+                if (hasAIEnabled) {
+                    // Make API call to AI analysis endpoint
+                    progressFill.style.width = '50%';
+                    
+                    try {
+                        const res = await fetch("/analyze", {
+                            method: "POST",
+                            headers: {
+                                "Content-Type": "application/json"
+                            },
+                            body: JSON.stringify({ 
+                                text,
+                                aiEnabled,
+                                generateQuestions,
+                                extractKeywords,
+                                simplifyConcepts
+                            })
+                        });
+                        
+                        if (!res.ok) {
+                            throw new Error(`API error: ${res.status}`);
+                        }
+                        
+                        const data = await res.json();
+                        
+                        progressFill.style.width = '80%';
+                        
+                        // Convert the AI response to our analysis format
+                        analysis = {
+                            summary: convertToBulletPoints(data.summary || data.points || data.analysis || ""),
+                            keywords: data.keywords || extractBasicKeywords(text),
+                            questions: data.questions || generateBasicQuestions(text),
+                            concepts: data.concepts || simplifyBasicConcepts(text),
+                            stats: calculateDetailedStats(text)
+                        };
+                    } catch (apiError) {
+                        console.warn('API call failed, using local analysis:', apiError);
+                        // Fallback to local analysis
+                        analysis = await performBasicAnalysis(text);
+                    }
+                } else {
+                    // Use local analysis if AI is disabled
+                    progressFill.style.width = '60%';
+                    analysis = await performBasicAnalysis(text);
+                }
+                
+                // Update UI with results
+                updateResults(analysis);
+                
+                // Complete progress bar
+                progressFill.style.width = '100%';
+                
+                showSuccess('Analysis complete! Check the results in the tabs above.');
+                
+            } catch (error) {
+                console.error('Analysis error:', error);
+                showError('Analysis failed. Please try again.');
+                
+                // Try basic analysis as last resort
+                try {
+                    const fallbackAnalysis = await performBasicAnalysis(text);
+                    updateResults(fallbackAnalysis);
+                    showSuccess('Basic analysis completed successfully.');
+                } catch (fallbackError) {
+                    console.error('Fallback analysis failed:', fallbackError);
+                }
+            } finally {
+                // Hide loader after a short delay
+                setTimeout(() => {
+                    loader.style.display = 'none';
+                    analyzeBtn.disabled = false;
+                }, 500);
+            }
+        }
+
+        // Helper function to convert text to bullet points
+        function convertToBulletPoints(text) {
+            if (!text || text.trim() === '') return "No summary generated.";
+            
+            // Check if text already contains bullet points
+            if (text.includes('•') || text.includes('-') || text.includes('*')) {
+                const points = text
+                    .split(/[•\-\*]/)
+                    .filter(point => point.trim().length > 5)
+                    .map(point => `<li>${point.trim()}</li>`)
+                    .join('');
+                
+                return `<ul class="bullet-list">${points}</ul>`;
+            }
+            
+            // Split by newlines or periods to create bullet points
+            const points = text
+                .split(/[.\n]/)
+                .filter(point => point.trim().length > 10)
+                .map(point => point.trim())
+                .slice(0, 10);
+            
+            if (points.length === 0) {
+                return "Summary could not be generated from these notes.";
+            }
+            
+            return `
+                <ul class="bullet-list">
+                    ${points.map(point => `<li>${point}</li>`).join('')}
+                </ul>
+            `;
+        }
+
+        // Basic local analysis for fallback
+        async function performBasicAnalysis(text) {
+            // Simulate processing time
+            await new Promise(resolve => setTimeout(resolve, 800));
+            
+            // Generate a simple summary
+            const summary = `Based on your notes about "${extractMainTopic(text)}", here are the key points:`;
+            
+            return {
+                summary: convertToBulletPoints(summary + " " + extractKeySentences(text)),
+                keywords: extractBasicKeywords(text),
+                questions: generateBasicQuestions(text),
+                concepts: simplifyBasicConcepts(text),
+                stats: calculateDetailedStats(text)
+            };
+        }
+
+        // Extract main topic from text
+        function extractMainTopic(text) {
+            const sentences = text.split(/[.!?]+/).filter(s => s.trim() !== '');
+            if (sentences.length === 0) return "your notes";
+            
+            // Look for common topic indicators
+            const firstSentence = sentences[0].toLowerCase();
+            if (firstSentence.includes('is the process') || firstSentence.includes('is a')) {
+                const words = sentences[0].split(' ');
+                for (let i = 0; i < words.length; i++) {
+                    if (words[i].toLowerCase() === 'is' && i > 0) {
+                        return words.slice(0, i).join(' ');
+                    }
+                }
+            }
+            
+            // Return first few words of first sentence
+            return sentences[0].split(' ').slice(0, 5).join(' ') + '...';
+        }
+
+        // Extract key sentences
+        function extractKeySentences(text) {
+            const sentences = text.split(/[.!?]+/).filter(s => s.trim() !== '');
+            return sentences
+                .filter(s => s.length > 20 && s.length < 150)
+                .slice(0, 3)
+                .map(s => s.trim())
+                .join('. ') + '.';
+        }
+
+        // Extract basic keywords locally
+        function extractBasicKeywords(text) {
+            const words = text.toLowerCase().split(/\s+/);
+            const commonWords = ['the', 'and', 'that', 'this', 'with', 'from', 'have', 'what', 'when', 'where', 'which', 'their', 'there', 'about'];
+            const wordFrequency = {};
+            
+            words.forEach(word => {
+                const cleanWord = word.replace(/[^\w]/g, '');
+                if (cleanWord.length > 3 && !commonWords.includes(cleanWord)) {
+                    wordFrequency[cleanWord] = (wordFrequency[cleanWord] || 0) + 1;
+                }
+            });
+            
+            return Object.entries(wordFrequency)
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 10)
+                .map(entry => entry[0])
+                .map(word => word.charAt(0).toUpperCase() + word.slice(1));
+        }
+
+        // Generate basic questions locally
+        function generateBasicQuestions(text) {
+            const topic = extractMainTopic(text);
+            
+            return [
+                `What is ${topic} and why is it important?`,
+                `How would you explain ${topic} to someone who is new to this subject?`,
+                `What are the key components or steps involved in ${topic}?`,
+                `What are some real-world applications of ${topic}?`,
+                `How does ${topic} relate to other concepts you've studied?`,
+                `What are the main challenges or limitations of ${topic}?`,
+                `What questions do you still have about ${topic}?`
+            ].slice(0, 5);
+        }
+
+        // Simplify basic concepts locally
+        function simplifyBasicConcepts(text) {
+            const keywords = extractBasicKeywords(text).slice(0, 3);
+            
+            return keywords.map(keyword => ({
+                term: keyword,
+                explanation: `An important concept in your notes related to ${keyword.toLowerCase()}. This is a key term you should understand and remember.`
+            }));
+        }
+
+        // Calculate detailed stats
+        function calculateDetailedStats(text) {
+            const words = text.trim().split(/\s+/);
+            const sentences = text.split(/[.!?]+/).filter(s => s.trim() !== '');
+            const paragraphs = text.split(/\n+/).filter(p => p.trim() !== '');
+            
+            // Word frequency for unique words
+            const wordFrequency = {};
+            words.forEach(word => {
+                const cleanWord = word.toLowerCase().replace(/[^\w]/g, '');
+                if (cleanWord.length > 0) {
+                    wordFrequency[cleanWord] = (wordFrequency[cleanWord] || 0) + 1;
+                }
+            });
+            
+            return {
+                wordCount: words.length,
+                sentenceCount: sentences.length,
+                paragraphCount: paragraphs.length,
+                uniqueWords: Object.keys(wordFrequency).length,
+                avgSentenceLength: sentences.length > 0 ? (words.length / sentences.length).toFixed(1) : 0,
+                readingLevel: calculateReadingLevel(text)
+            };
+        }
+
+        // Calculate reading level (simplified)
+        function calculateReadingLevel(text) {
+            const words = text.trim().split(/\s+/);
+            const sentences = text.split(/[.!?]+/).filter(s => s.trim() !== '');
+            
+            if (sentences.length === 0) return "Unknown";
+            
+            const avgWordsPerSentence = words.length / sentences.length;
+            
+            if (avgWordsPerSentence < 10) return "Basic";
+            if (avgWordsPerSentence < 20) return "Intermediate";
+            return "Advanced";
+        }
+
+        // Update results in the UI
+        function updateResults(analysis) {
+            // Update summary
+            summaryText.innerHTML = analysis.summary;
+            
+            // Update keywords
+            keywordsList.innerHTML = '';
+            if (analysis.keywords && analysis.keywords.length > 0) {
+                analysis.keywords.forEach(keyword => {
+                    const keywordEl = document.createElement('div');
+                    keywordEl.className = 'keyword';
+                    keywordEl.textContent = keyword;
+                    keywordsList.appendChild(keywordEl);
+                });
+            } else {
+                keywordsList.innerHTML = '<p>No keywords extracted. Enable keyword extraction in settings.</p>';
+            }
+            
+            // Update questions
+            questionsList.innerHTML = '';
+            if (analysis.questions && analysis.questions.length > 0) {
+                analysis.questions.forEach((question, index) => {
+                    const questionEl = document.createElement('div');
+                    questionEl.className = 'question-item';
+                    questionEl.innerHTML = `<p><strong>Q${index + 1}:</strong> ${question}</p>`;
+                    questionsList.appendChild(questionEl);
+                });
+            } else {
+                questionsList.innerHTML = '<p>No questions generated. Enable question generation in settings.</p>';
+            }
+            
+            // Update concepts
+            conceptsList.innerHTML = '';
+            if (analysis.concepts && analysis.concepts.length > 0) {
+                analysis.concepts.forEach(concept => {
+                    const conceptEl = document.createElement('div');
+                    conceptEl.className = 'concept-item';
+                    conceptEl.innerHTML = `
+                        <div class="concept-term">${concept.term}</div>
+                        <p>${concept.explanation}</p>
+                    `;
+                    conceptsList.appendChild(conceptEl);
+                });
+            } else {
+                conceptsList.innerHTML = '<p>No concepts simplified. Enable concept simplification in settings.</p>';
+            }
+            
+            // Update detailed analysis
+            detailedAnalysis.innerHTML = `
+                <div class="stats">
+                    <div class="stat-box">
+                        <div class="stat-value">${analysis.stats.wordCount}</div>
+                        <div class="stat-label">Total Words</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-value">${analysis.stats.uniqueWords}</div>
+                        <div class="stat-label">Unique Words</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-value">${analysis.stats.sentenceCount}</div>
+                        <div class="stat-label">Sentences</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-value">${analysis.stats.paragraphCount}</div>
+                        <div class="stat-label">Paragraphs</div>
+                    </div>
+                </div>
+                <p><strong>Average Sentence Length:</strong> ${analysis.stats.avgSentenceLength} words</p>
+                <p><strong>Reading Level:</strong> ${analysis.stats.readingLevel}</p>
+                <p><strong>Estimated Reading Time:</strong> ${Math.ceil(analysis.stats.wordCount / 200)} minutes</p>
+            `;
+        }
+
+        // Load sample data for demonstration
+        function loadSampleData() {
+            // Update stats for sample text
+            updateStats();
+            
+            // Show sample analysis after a short delay
+            setTimeout(() => {
+                performBasicAnalysis(notesInput.value).then(analysis => {
+                    updateResults(analysis);
+                    showSuccess('Sample analysis loaded. Try analyzing your own notes!');
+                });
+            }, 1000);
+        }
+
+        // Clear notes function
+        function clearNotes() {
+            if (confirm('Are you sure you want to clear all notes?')) {
+                notesInput.value = '';
+                updateStats();
+                
+                // Clear outputs
+                summaryText.innerHTML = 'Your notes summary will appear here after analysis.';
+                keywordsList.innerHTML = '';
+                questionsList.innerHTML = '';
+                conceptsList.innerHTML = '';
+                detailedAnalysis.innerHTML = '';
+                
+                showSuccess('All notes cleared successfully.');
+            }
+        }
+
+        // Export notes function
+        function exportNotes() {
+            const text = notesInput.value;
+            if (!text.trim()) {
+                showError('No notes to export.');
+                return;
+            }
+            
+            const blob = new Blob([text], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'study-notes-export.txt';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            showSuccess('Notes exported successfully!');
+        }
+
+        // Show success message
+        function showSuccess(message) {
+            successAlert.textContent = message;
+            successAlert.style.display = 'block';
+            errorAlert.style.display = 'none';
+            
+            setTimeout(() => {
+                successAlert.style.display = 'none';
+            }, 5000);
+        }
+
+        // Show error message
+        function showError(message) {
+            errorAlert.textContent = message;
+            errorAlert.style.display = 'block';
+            successAlert.style.display = 'none';
+            
+            setTimeout(() => {
+                errorAlert.style.display = 'none';
+            }, 5000);
+        }
+    </script>
+</body>
+</html>

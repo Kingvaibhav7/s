@@ -1,0 +1,1800 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AcademicPro | Teacher Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/chart.js">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+:root {
+  --primary: #4f46e5;
+  --primary-light: #eef2ff;
+  --primary-dark: #4338ca;
+  --secondary: #10b981;
+  --secondary-light: #d1fae5;
+  --accent: #f59e0b;
+  --accent-light: #fef3c7;
+  --danger: #ef4444;
+  --danger-light: #fee2e2;
+  --warning: #f59e0b;
+  --warning-light: #fef3c7;
+  --success: #10b981;
+  --success-light: #d1fae5;
+  --dark: #1f2937;
+  --gray: #6b7280;
+  --gray-light: #f8fafc;
+  --light: #ffffff;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.1);
+  --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  --shadow-lg: 0 10px 25px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  --radius: 14px;
+  --radius-sm: 10px;
+  --radius-lg: 20px;
+  --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+  color: var(--dark);
+  line-height: 1.6;
+  padding: 20px;
+  min-height: 100vh;
+}
+
+.container {
+  max-width: 1600px;
+  margin: 0 auto;
+}
+
+/* HEADER */
+.dashboard-header {
+  background: linear-gradient(135deg, var(--primary) 0%, #3730a3 100%);
+  color: white;
+  padding: 30px 40px;
+  border-radius: var(--radius-lg);
+  margin-bottom: 30px;
+  box-shadow: var(--shadow-lg);
+  position: relative;
+  overflow: hidden;
+}
+
+.dashboard-header::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 300px;
+  height: 300px;
+  background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+  transform: translate(30%, -30%);
+}
+
+.header-main {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 30px;
+  position: relative;
+  z-index: 2;
+}
+
+.teacher-profile {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.profile-avatar {
+  width: 80px;
+  height: 80px;
+  background: linear-gradient(135deg, #818cf8 0%, #6366f1 100%);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32px;
+  box-shadow: var(--shadow-lg);
+  border: 4px solid rgba(255,255,255,0.2);
+}
+
+.profile-info h1 {
+  font-family: 'Poppins', sans-serif;
+  font-size: 32px;
+  font-weight: 700;
+  margin-bottom: 5px;
+}
+
+.profile-info p {
+  opacity: 0.9;
+  font-size: 16px;
+}
+
+.header-actions {
+  display: flex;
+  gap: 15px;
+}
+
+.header-action-btn {
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: white;
+  padding: 12px 20px;
+  border-radius: var(--radius);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: var(--transition);
+  backdrop-filter: blur(10px);
+}
+
+.header-action-btn:hover {
+  background: rgba(255, 255, 255, 0.25);
+  transform: translateY(-2px);
+}
+
+/* SELECTORS */
+.selector-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 20px;
+  margin-bottom: 30px;
+  position: relative;
+  z-index: 2;
+}
+
+.selector-card {
+  background: rgba(255, 255, 255, 0.15);
+  padding: 20px;
+  border-radius: var(--radius);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.selector-label {
+  display: block;
+  font-size: 14px;
+  opacity: 0.8;
+  margin-bottom: 8px;
+}
+
+.selector-dropdown {
+  width: 100%;
+  padding: 12px 16px;
+  background: rgba(255, 255, 255, 0.9);
+  border: none;
+  border-radius: var(--radius-sm);
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--dark);
+  cursor: pointer;
+  transition: var(--transition);
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%234f46e5' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 16px center;
+  padding-right: 40px;
+}
+
+.selector-dropdown:hover {
+  background: white;
+  transform: translateY(-2px);
+  box-shadow: var(--shadow);
+}
+
+/* STATS OVERVIEW */
+.stats-overview {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 20px;
+  margin-bottom: 30px;
+}
+
+.stat-card {
+  background: white;
+  padding: 25px;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  transition: var(--transition);
+  cursor: pointer;
+  border-left: 5px solid;
+}
+
+.stat-card:hover {
+  transform: translateY(-5px);
+  box-shadow: var(--shadow-lg);
+}
+
+.stat-card:nth-child(1) { border-left-color: var(--primary); }
+.stat-card:nth-child(2) { border-left-color: var(--secondary); }
+.stat-card:nth-child(3) { border-left-color: var(--accent); }
+.stat-card:nth-child(4) { border-left-color: var(--danger); }
+
+.stat-icon {
+  width: 60px;
+  height: 60px;
+  border-radius: var(--radius);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+}
+
+.stat-card:nth-child(1) .stat-icon { background: var(--primary-light); color: var(--primary); }
+.stat-card:nth-child(2) .stat-icon { background: var(--secondary-light); color: var(--secondary); }
+.stat-card:nth-child(3) .stat-icon { background: var(--accent-light); color: var(--accent); }
+.stat-card:nth-child(4) .stat-icon { background: var(--danger-light); color: var(--danger); }
+
+.stat-content h3 {
+  font-size: 32px;
+  font-weight: 700;
+  margin-bottom: 5px;
+}
+
+.stat-content p {
+  font-size: 14px;
+  color: var(--gray);
+}
+
+/* MAIN GRID */
+.main-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 30px;
+  margin-bottom: 40px;
+}
+
+/* CARDS */
+.card {
+  background: white;
+  padding: 30px;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  transition: var(--transition);
+}
+
+.card:hover {
+  box-shadow: var(--shadow-lg);
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+}
+
+.card-title {
+  font-family: 'Poppins', sans-serif;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--dark);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.card-actions {
+  display: flex;
+  gap: 10px;
+}
+
+/* BUTTONS */
+.btn {
+  padding: 12px 20px;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  transition: var(--transition);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-primary {
+  background: var(--primary);
+  color: white;
+}
+
+.btn-primary:hover {
+  background: var(--primary-dark);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(79, 70, 229, 0.3);
+}
+
+.btn-secondary {
+  background: var(--secondary);
+  color: white;
+}
+
+.btn-secondary:hover {
+  background: #0da271;
+  transform: translateY(-2px);
+}
+
+.btn-outline {
+  background: transparent;
+  border: 2px solid var(--primary-light);
+  color: var(--primary);
+}
+
+.btn-outline:hover {
+  background: var(--primary-light);
+  transform: translateY(-2px);
+}
+
+.btn-small {
+  padding: 6px 12px;
+  font-size: 12px;
+}
+
+/* PERFORMANCE CHART */
+.chart-container {
+  height: 300px;
+  position: relative;
+  margin: 20px 0;
+}
+
+/* STUDENTS TABLE */
+.students-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 15px;
+}
+
+.students-table th {
+  background: var(--gray-light);
+  padding: 15px;
+  text-align: left;
+  font-weight: 600;
+  color: var(--dark);
+  font-size: 14px;
+  border-bottom: 2px solid var(--primary-light);
+}
+
+.students-table td {
+  padding: 15px;
+  border-bottom: 1px solid var(--gray-light);
+}
+
+.students-table tr:hover {
+  background: var(--primary-light);
+}
+
+.student-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--primary-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.progress-indicator {
+  width: 100px;
+  height: 8px;
+  background: rgba(0,0,0,0.1);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: 4px;
+}
+
+/* ASSIGNMENTS */
+.assignments-grid {
+  display: grid;
+  gap: 15px;
+}
+
+.assignment-card {
+  background: var(--gray-light);
+  padding: 20px;
+  border-radius: var(--radius-sm);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-left: 4px solid;
+  transition: var(--transition);
+  cursor: pointer;
+}
+
+.assignment-card:hover {
+  transform: translateX(5px);
+  box-shadow: var(--shadow);
+}
+
+.assignment-card.pending { border-left-color: var(--warning); }
+.assignment-card.submitted { border-left-color: var(--success); }
+
+.assignment-info h4 {
+  font-weight: 600;
+  margin-bottom: 5px;
+}
+
+.assignment-meta {
+  display: flex;
+  gap: 15px;
+  font-size: 14px;
+  color: var(--gray);
+}
+
+.assignment-stats {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.submission-count {
+  font-size: 24px;
+  font-weight: 700;
+}
+
+/* ATTENDANCE */
+.attendance-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+  padding: 20px;
+  background: linear-gradient(135deg, var(--primary-light) 0%, #e0e7ff 100%);
+  border-radius: var(--radius);
+}
+
+.attendance-chart {
+  width: 120px;
+  height: 120px;
+  position: relative;
+}
+
+.attendance-percent {
+  font-size: 42px;
+  font-weight: 700;
+  color: var(--primary-dark);
+}
+
+/* QUICK ACTIONS */
+.quick-actions {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 15px;
+}
+
+.action-btn {
+  background: var(--gray-light);
+  padding: 20px;
+  border-radius: var(--radius-sm);
+  text-align: center;
+  cursor: pointer;
+  transition: var(--transition);
+  border: 2px solid transparent;
+}
+
+.action-btn:hover {
+  background: var(--primary-light);
+  border-color: var(--primary);
+  transform: translateY(-3px);
+}
+
+.action-btn i {
+  font-size: 24px;
+  color: var(--primary);
+  margin-bottom: 10px;
+  display: block;
+}
+
+/* MODAL */
+.modal {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(5px);
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+.modal-content {
+  background: white;
+  padding: 40px;
+  border-radius: var(--radius-lg);
+  max-width: 800px;
+  width: 90%;
+  max-height: 90vh;
+  overflow-y: auto;
+  animation: modalSlideIn 0.3s ease;
+}
+
+@keyframes modalSlideIn {
+  from { transform: translateY(-30px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30px;
+}
+
+.close-modal {
+  background: none;
+  border: none;
+  font-size: 24px;
+  cursor: pointer;
+  color: var(--gray);
+}
+
+/* FORM */
+.form-group {
+  margin-bottom: 20px;
+}
+
+.form-label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+
+.form-input, .form-select, .form-textarea {
+  width: 100%;
+  padding: 14px;
+  border: 2px solid var(--gray-light);
+  border-radius: var(--radius-sm);
+  font-family: 'Inter', sans-serif;
+  font-size: 15px;
+  transition: var(--transition);
+}
+
+.form-input:focus, .form-select:focus, .form-textarea:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+}
+
+/* EXAM QUESTIONS */
+.exam-questions-container {
+  margin-top: 20px;
+  max-height: 300px;
+  overflow-y: auto;
+  border: 1px solid var(--gray-light);
+  border-radius: var(--radius-sm);
+  padding: 15px;
+}
+
+.exam-question-item {
+  background: var(--gray-light);
+  padding: 15px;
+  border-radius: var(--radius-sm);
+  margin-bottom: 10px;
+  border-left: 4px solid var(--primary);
+}
+
+.question-text {
+  font-weight: 500;
+  margin-bottom: 10px;
+}
+
+.options-list {
+  list-style: none;
+  padding-left: 20px;
+}
+
+.options-list li {
+  padding: 5px 0;
+  color: var(--gray);
+}
+
+.correct-answer {
+  color: var(--success);
+  font-weight: 600;
+}
+
+/* NOTIFICATION */
+.notification {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  background: var(--success);
+  color: white;
+  padding: 15px 25px;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  z-index: 1001;
+  animation: slideIn 0.3s ease forwards;
+}
+
+@keyframes slideIn {
+  from { transform: translateX(100%); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+@keyframes slideOut {
+  from { transform: translateX(0); opacity: 1; }
+  to { transform: translateX(100%); opacity: 0; }
+}
+
+/* LOADER */
+.loader {
+  border: 4px solid var(--gray-light);
+  border-top: 4px solid var(--primary);
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  animation: spin 1s linear infinite;
+  margin: 20px auto;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* RESPONSIVE */
+@media (max-width: 1200px) {
+  .main-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .selector-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .header-main {
+    flex-direction: column;
+    gap: 20px;
+  }
+  
+  .selector-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .stats-overview {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  
+  .quick-actions {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .dashboard-header {
+    padding: 20px;
+  }
+  
+  .stats-overview {
+    grid-template-columns: 1fr;
+  }
+  
+  .card {
+    padding: 20px;
+  }
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+  <!-- HEADER -->
+  <header class="dashboard-header">
+    <div class="header-main">
+      <div class="teacher-profile">
+        <div class="profile-avatar">
+          <i class="fas fa-chalkboard-teacher"></i>
+        </div>
+        <div class="profile-info">
+          <h1>Prof. Rajesh Sharma</h1>
+          <p>Associate Professor | Computer Science & Engineering</p>
+          <p style="opacity: 0.8; font-size: 14px; margin-top: 5px;">
+            <i class="fas fa-id-badge"></i> Faculty ID: TCH101 | <i class="fas fa-calendar-alt"></i> <span id="currentDate"></span>
+          </p>
+        </div>
+      </div>
+      
+      <div class="header-actions">
+        <button class="header-action-btn" onclick="showNotification('Exporting dashboard data...')">
+          <i class="fas fa-file-export"></i> Export
+        </button>
+        <button class="header-action-btn" onclick="refreshAllData()">
+          <i class="fas fa-sync-alt"></i> Refresh
+        </button>
+        <button class="header-action-btn" onclick="viewExamResults()">
+          <i class="fas fa-chart-bar"></i> Exam Results
+        </button>
+      </div>
+    </div>
+    
+    <!-- SELECTORS -->
+    <div class="selector-grid">
+      <div class="selector-card">
+        <label class="selector-label">Select Academic Year</label>
+        <select class="selector-dropdown" id="yearSelect" onchange="updateDashboard()">
+          <option>2023-2024</option>
+          <option>2022-2023</option>
+          <option>2021-2022</option>
+        </select>
+      </div>
+      
+      <div class="selector-card">
+        <label class="selector-label">Select Class</label>
+        <select class="selector-dropdown" id="classSelect" onchange="updateDashboard()">
+          <option value="FYCS-A">FYCS-A</option>
+          <option value="SYCS-B">SYCS-B</option>
+          <option value="TYIT-A">TYIT-A</option>
+          <option value="FYIT-B">FYIT-B</option>
+        </select>
+      </div>
+      
+      <div class="selector-card">
+        <label class="selector-label">Select Subject</label>
+        <select class="selector-dropdown" id="subjectSelect" onchange="updateDashboard()">
+          <option value="DBMS">Database Management Systems</option>
+          <option value="OS">Operating Systems</option>
+          <option value="CN">Computer Networks</option>
+          <option value="DSA">Data Structures & Algorithms</option>
+        </select>
+      </div>
+      
+      <div class="selector-card">
+        <label class="selector-label">View Mode</label>
+        <select class="selector-dropdown" id="viewMode" onchange="updateDashboard()">
+          <option>Overview</option>
+          <option>Detailed Analysis</option>
+          <option>Student-wise</option>
+          <option>Topic-wise</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <!-- STATS OVERVIEW -->
+  <div class="stats-overview">
+    <div class="stat-card" onclick="showAllStudents()">
+      <div class="stat-icon">
+        <i class="fas fa-users"></i>
+      </div>
+      <div class="stat-content">
+        <h3 id="totalStudents">0</h3>
+        <p>Total Students</p>
+        <small style="color: var(--gray);" id="totalStudentsSub">Loading...</small>
+      </div>
+    </div>
+    
+    <div class="stat-card" onclick="filterStudents('weak')">
+      <div class="stat-icon">
+        <i class="fas fa-exclamation-triangle"></i>
+      </div>
+      <div class="stat-content">
+        <h3 id="weakStudents">0</h3>
+        <p>Need Intervention</p>
+        <small style="color: var(--gray);" id="weakStudentsSub">Below 50% score</small>
+      </div>
+    </div>
+    
+    <div class="stat-card" onclick="showAnalytics()">
+      <div class="stat-icon">
+        <i class="fas fa-chart-line"></i>
+      </div>
+      <div class="stat-content">
+        <h3 id="avgScore">0%</h3>
+        <p>Average Performance</p>
+        <small style="color: var(--success);" id="avgScoreSub">Calculating...</small>
+      </div>
+    </div>
+    
+    <div class="stat-card" onclick="showAllExams()">
+      <div class="stat-icon">
+        <i class="fas fa-tasks"></i>
+      </div>
+      <div class="stat-content">
+        <h3 id="activeExams">0</h3>
+        <p>Active Exams</p>
+        <small style="color: var(--gray);" id="activeExamsSub">0 exams</small>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN GRID -->
+  <div class="main-grid">
+    <!-- LEFT COLUMN -->
+    <div class="left-column">
+      <!-- EXAM GENERATOR -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title"><i class="fas fa-file-alt"></i> AI Exam Generator</h2>
+          <div class="card-actions">
+            <button class="btn btn-outline" onclick="viewGeneratedExams()">
+              <i class="fas fa-list"></i> View Exams
+            </button>
+            <button class="btn btn-primary" onclick="openExamModal()">
+              <i class="fas fa-plus"></i> Generate & Assign
+            </button>
+          </div>
+        </div>
+        
+        <!-- Exam Assignment Fields -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px;">
+          <div class="form-group">
+            <label class="form-label">Exam Title *</label>
+            <input type="text" class="form-input" id="examTitle" placeholder="e.g., DBMS Midterm Exam" required>
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label">Assign to Class *</label>
+            <select class="form-select" id="assignClass" required>
+              <option value="">Select Class</option>
+              <option value="FYCS-A">FYCS-A</option>
+              <option value="SYCS-B">SYCS-B</option>
+              <option value="TYIT-A">TYIT-A</option>
+              <option value="FYIT-B">FYIT-B</option>
+            </select>
+          </div>
+        </div>
+        
+        <!-- Study Material Input -->
+        <div class="form-group">
+          <label class="form-label">Study Material</label>
+          <textarea class="form-textarea" id="studyMaterial" rows="5" placeholder="Paste study material here... (min 200 characters)"></textarea>
+          <small style="color: var(--gray);">Character count: <span id="charCount">0</span></small>
+        </div>
+        
+        <!-- Exam Configuration -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px; margin-bottom: 20px;">
+          <div class="form-group">
+            <label class="form-label">Questions</label>
+            <select class="form-select" id="questionCount">
+              <option value="5">5 Questions</option>
+              <option value="10" selected>10 Questions</option>
+              <option value="15">15 Questions</option>
+              <option value="20">20 Questions</option>
+            </select>
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label">Difficulty</label>
+            <select class="form-select" id="difficulty">
+              <option value="easy">Easy</option>
+              <option value="medium" selected>Medium</option>
+              <option value="hard">Hard</option>
+            </select>
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label">Duration (minutes)</label>
+            <select class="form-select" id="examDuration">
+              <option value="15">15 min</option>
+              <option value="30" selected>30 min</option>
+              <option value="45">45 min</option>
+              <option value="60">60 min</option>
+            </select>
+          </div>
+        </div>
+        
+        <!-- Generated Exam Preview (For Teacher Review Only) -->
+        <div id="generatedExamPreview" style="display: none; margin-bottom: 20px;">
+          <h4 style="margin-bottom: 15px; color: var(--primary);">Generated Exam Preview</h4>
+          <div id="examQuestionsContainer"></div>
+        </div>
+        
+        <!-- Generate & Assign Button -->
+        <button class="btn btn-primary" style="width: 100%; padding: 15px; margin-top: 20px;" onclick="generateAndAssignExam()">
+          <i class="fas fa-magic"></i> Generate & Assign Exam
+        </button>
+        
+        <!-- Status Message -->
+        <div id="examStatus" style="margin-top: 15px; text-align: center;"></div>
+      </div>
+
+      <!-- STUDENTS LIST -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title"><i class="fas fa-user-graduate"></i> Student Management</h2>
+          <div class="card-actions">
+            <button class="btn btn-primary" onclick="openStudentModal()">
+              <i class="fas fa-user-plus"></i> Add Student
+            </button>
+            <button class="btn btn-outline" onclick="filterStudents('all')">All</button>
+            <button class="btn btn-outline" onclick="filterStudents('weak')">Weak</button>
+            <button class="btn btn-outline" onclick="filterStudents('good')">Good</button>
+          </div>
+        </div>
+        <div style="overflow-x: auto;">
+          <table class="students-table">
+            <thead>
+              <tr>
+                <th>Student</th>
+                <th>ID</th>
+                <th>Class</th>
+                <th>Exams Taken</th>
+                <th>Avg Score</th>
+                <th>Overall</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="studentsTable">
+              <tr>
+                <td colspan="7" style="text-align: center; padding: 40px;">
+                  <div class="loader"></div>
+                  <p style="margin-top: 10px;">Loading students...</p>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT COLUMN -->
+    <div class="right-column">
+      <!-- ACTIVE EXAMS -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title"><i class="fas fa-clock"></i> Active Exams</h2>
+          <button class="btn btn-outline btn-small" onclick="refreshExams()">
+            <i class="fas fa-redo"></i> Refresh
+          </button>
+        </div>
+        <div class="assignments-grid" id="examsList">
+          <div style="text-align: center; padding: 30px; color: var(--gray);">
+            <i class="fas fa-file-alt" style="font-size: 48px; margin-bottom: 15px;"></i>
+            <h4>No active exams</h4>
+            <p>Generate your first exam</p>
+          </div>
+        </div>
+        <button class="btn btn-outline" style="width: 100%; margin-top: 20px;" onclick="showAllExams()">
+          View All Exams
+        </button>
+      </div>
+
+      <!-- EXAM RESULTS -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title"><i class="fas fa-chart-bar"></i> Exam Results</h2>
+          <button class="btn btn-outline btn-small" onclick="viewExamResults()">
+            <i class="fas fa-eye"></i> View All
+          </button>
+        </div>
+        <div id="examResultsContainer">
+          <div style="text-align: center; padding: 20px; color: var(--gray);">
+            <i class="fas fa-poll" style="font-size: 36px; margin-bottom: 10px;"></i>
+            <p>No results available yet</p>
+          </div>
+        </div>
+        <button class="btn btn-outline" style="width: 100%; margin-top: 20px;" onclick="generatePerformanceReport()">
+          <i class="fas fa-download"></i> Download Report
+        </button>
+      </div>
+
+      <!-- QUICK ACTIONS -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title"><i class="fas fa-bolt"></i> Quick Actions</h2>
+        </div>
+        <div class="quick-actions">
+          <div class="action-btn" onclick="openAssignmentModal()">
+            <i class="fas fa-file-signature"></i>
+            <span>Create Assignment</span>
+          </div>
+          <div class="action-btn" onclick="sendBulkNotice()">
+            <i class="fas fa-bullhorn"></i>
+            <span>Send Notice</span>
+          </div>
+          <div class="action-btn" onclick="generateReport()">
+            <i class="fas fa-chart-pie"></i>
+            <span>Generate Report</span>
+          </div>
+          <div class="action-btn" onclick="openAIAssistant()">
+            <i class="fas fa-robot"></i>
+            <span>AI Assistant</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODALS -->
+<!-- Add Student Modal -->
+<div class="modal" id="studentModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2>Add New Student</h2>
+      <button class="close-modal" onclick="closeModal('studentModal')">&times;</button>
+    </div>
+    <form id="studentForm">
+      <div class="form-group">
+        <label class="form-label">Full Name *</label>
+        <input type="text" class="form-input" id="studentName" placeholder="Enter student's full name" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Student ID *</label>
+        <input type="text" class="form-input" id="studentId" placeholder="e.g., CS231001" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email Address</label>
+        <input type="email" class="form-input" id="studentEmail" placeholder="student@college.edu">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Class *</label>
+        <select class="form-select" id="studentClass" required>
+          <option value="">Select Class</option>
+          <option value="FYCS-A">FYCS-A</option>
+          <option value="SYCS-B">SYCS-B</option>
+          <option value="TYIT-A">TYIT-A</option>
+          <option value="FYIT-B">FYIT-B</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">College Name</label>
+        <input type="text" class="form-input" id="studentCollege" placeholder="e.g., State University of Technology" value="State University of Technology">
+      </div>
+      <button type="submit" class="btn btn-primary" style="width: 100%; padding: 15px;">
+        <i class="fas fa-user-plus"></i> Add Student
+      </button>
+    </form>
+  </div>
+</div>
+
+<!-- View Exam Results Modal -->
+<div class="modal" id="resultsModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2>Exam Results: <span id="resultsExamTitle"></span></h2>
+      <button class="close-modal" onclick="closeModal('resultsModal')">&times;</button>
+    </div>
+    <div style="overflow-x: auto;">
+      <table class="students-table">
+        <thead>
+          <tr>
+            <th>Student</th>
+            <th>ID</th>
+            <th>Score</th>
+            <th>Time Taken</th>
+            <th>Accuracy</th>
+            <th>Rank</th>
+          </tr>
+        </thead>
+        <tbody id="resultsTableBody">
+          <!-- Results will be populated here -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Notification -->
+<div id="notification" class="notification" style="display: none;"></div>
+
+<script>
+// Global Variables
+let currentExams = [];
+let generatedQuestions = [];
+let currentExamId = null;
+
+// Mock Server API (Replace with actual backend calls)
+const mockServer = {
+  exams: [],
+  results: [],
+  students: [
+    { id: "CS231001", name: "Aditi Sharma", class: "FYCS-A", email: "aditi@college.edu", examsTaken: 3, avgScore: 92 },
+    { id: "CS231002", name: "Rahul Verma", class: "FYCS-A", email: "rahul@college.edu", examsTaken: 3, avgScore: 78 },
+    { id: "CS231003", name: "Priya Patel", class: "SYCS-B", email: "priya@college.edu", examsTaken: 2, avgScore: 85 },
+    { id: "CS231004", name: "Amit Kumar", class: "SYCS-B", email: "amit@college.edu", examsTaken: 2, avgScore: 65 },
+    { id: "CS231005", name: "Sneha Singh", class: "TYIT-A", email: "sneha@college.edu", examsTaken: 4, avgScore: 88 }
+  ]
+};
+
+// Initialize Dashboard
+document.addEventListener('DOMContentLoaded', function() {
+  // Set current date
+  const now = new Date();
+  const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+  document.getElementById('currentDate').textContent = now.toLocaleDateString('en-US', options);
+  
+  // Initialize character count
+  document.getElementById('studyMaterial').addEventListener('input', updateCharCount);
+  
+  // Load initial data
+  updateDashboard();
+  
+  // Load exams from server
+  loadActiveExams();
+  
+  // Load students
+  loadStudents();
+  
+  // Setup form submissions
+  document.getElementById('studentForm').addEventListener('submit', addStudent);
+});
+
+// Update character count
+function updateCharCount() {
+  const textarea = document.getElementById('studyMaterial');
+  const charCount = document.getElementById('charCount');
+  charCount.textContent = textarea.value.length;
+}
+
+// Generate and Assign Exam (Teacher Flow)
+async function generateAndAssignExam() {
+  const examTitle = document.getElementById('examTitle').value;
+  const assignClass = document.getElementById('assignClass').value;
+  const studyMaterial = document.getElementById('studyMaterial').value;
+  const questionCount = document.getElementById('questionCount').value;
+  const difficulty = document.getElementById('difficulty').value;
+  const duration = document.getElementById('examDuration').value;
+  
+  // Validation
+  if (!examTitle || !assignClass) {
+    showNotification('Please enter exam title and select a class', 'warning');
+    return;
+  }
+  
+  if (studyMaterial.length < 200) {
+    showNotification('Please provide at least 200 characters of study material', 'warning');
+    return;
+  }
+  
+  showNotification('Generating exam questions...', 'info');
+  
+  try {
+    // Generate exam using AI (mock function)
+    generatedQuestions = await generateExamQuestions(studyMaterial, questionCount, difficulty);
+    
+    // Create exam object
+    const examId = 'EXAM_' + Date.now();
+    const exam = {
+      id: examId,
+      title: examTitle,
+      class: assignClass,
+      subject: document.getElementById('subjectSelect').value,
+      duration: parseInt(duration),
+      questions: generatedQuestions,
+      generatedAt: new Date().toISOString(),
+      teacher: 'Prof. Rajesh Sharma',
+      teacherId: 'TCH101',
+      status: 'active'
+    };
+    
+    // Save exam to server
+    const saveSuccess = await saveExamToServer(exam);
+    
+    if (saveSuccess) {
+      showNotification(`Exam "${examTitle}" sent to ${assignClass} successfully!`, 'success');
+      document.getElementById('examStatus').innerHTML = `
+        <div style="background: var(--success-light); color: var(--success); padding: 15px; border-radius: var(--radius-sm);">
+          <i class="fas fa-check-circle"></i> Exam successfully assigned to ${assignClass}. Students can now access it.
+        </div>
+      `;
+      
+      // Reset form
+      document.getElementById('examTitle').value = '';
+      document.getElementById('studyMaterial').value = '';
+      document.getElementById('charCount').textContent = '0';
+      document.getElementById('generatedExamPreview').style.display = 'none';
+      
+      // Refresh active exams list
+      loadActiveExams();
+    } else {
+      throw new Error('Failed to save exam to server');
+    }
+    
+  } catch (error) {
+    console.error('Error generating exam:', error);
+    showNotification('Failed to generate exam. Please try again.', 'danger');
+  }
+}
+
+// Generate exam questions (Mock AI)
+async function generateExamQuestions(material, count, difficulty) {
+  return new Promise(resolve => {
+    setTimeout(() => {
+      const questions = [];
+      const questionTypes = ['MCQ', 'True/False', 'Short Answer'];
+      
+      for (let i = 1; i <= count; i++) {
+        const type = i % 3 === 0 ? 'True/False' : (i % 3 === 1 ? 'MCQ' : 'Short Answer');
+        questions.push({
+          id: i,
+          question: `Sample question ${i} based on the study material about "${difficulty}" difficulty?`,
+          type: type,
+          options: type === 'MCQ' ? ['Option A', 'Option B', 'Option C', 'Option D'] : null,
+          correctAnswer: type === 'MCQ' ? 'Option B' : (type === 'True/False' ? 'True' : 'Sample correct answer'),
+          points: difficulty === 'easy' ? 1 : (difficulty === 'medium' ? 2 : 3)
+        });
+      }
+      resolve(questions);
+    }, 1500);
+  });
+}
+
+// Save exam to server (Mock API)
+async function saveExamToServer(exam) {
+  return new Promise(resolve => {
+    setTimeout(() => {
+      mockServer.exams.push(exam);
+      console.log('Exam saved to server:', exam);
+      resolve(true);
+    }, 800);
+  });
+}
+
+// Get exams for a class (Student Flow)
+async function getExamsForClass(classId) {
+  return new Promise(resolve => {
+    setTimeout(() => {
+      const classExams = mockServer.exams.filter(exam => exam.class === classId && exam.status === 'active');
+      resolve(classExams);
+    }, 500);
+  });
+}
+
+// Save exam results (Student Flow)
+async function saveExamResults(examId, studentId, answers, timeTaken) {
+  return new Promise(resolve => {
+    setTimeout(() => {
+      const exam = mockServer.exams.find(e => e.id === examId);
+      if (!exam) {
+        resolve(null);
+        return;
+      }
+      
+      // Calculate score
+      let score = 0;
+      let total = 0;
+      
+      exam.questions.forEach((q, index) => {
+        total += q.points;
+        if (answers[index] === q.correctAnswer) {
+          score += q.points;
+        }
+      });
+      
+      const result = {
+        examId,
+        studentId,
+        studentName: mockServer.students.find(s => s.id === studentId)?.name || 'Unknown',
+        score: (score / total) * 100,
+        timeTaken,
+        submittedAt: new Date().toISOString(),
+        answers
+      };
+      
+      mockServer.results.push(result);
+      console.log('Result saved:', result);
+      resolve(result);
+    }, 800);
+  });
+}
+
+// Get exam results for teacher
+async function getExamResults(examId) {
+  return new Promise(resolve => {
+    setTimeout(() => {
+      const results = mockServer.results.filter(r => r.examId === examId);
+      resolve(results);
+    }, 500);
+  });
+}
+
+// Load active exams
+async function loadActiveExams() {
+  const examsList = document.getElementById('examsList');
+  const currentClass = document.getElementById('classSelect').value;
+  
+  examsList.innerHTML = '<div class="loader"></div>';
+  
+  try {
+    // For teacher, show all exams they created
+    const teacherExams = mockServer.exams.filter(exam => exam.teacherId === 'TCH101' && exam.status === 'active');
+    
+    if (teacherExams.length === 0) {
+      examsList.innerHTML = `
+        <div style="text-align: center; padding: 30px; color: var(--gray);">
+          <i class="fas fa-file-alt" style="font-size: 48px; margin-bottom: 15px;"></i>
+          <h4>No active exams</h4>
+          <p>Generate your first exam</p>
+        </div>
+      `;
+      document.getElementById('activeExams').textContent = '0';
+      return;
+    }
+    
+    document.getElementById('activeExams').textContent = teacherExams.length;
+    
+    let examsHTML = '';
+    teacherExams.forEach(exam => {
+      // Get results for this exam
+      const results = mockServer.results.filter(r => r.examId === exam.id);
+      const submissionCount = results.length;
+      
+      examsHTML += `
+        <div class="assignment-card submitted" onclick="viewExamResults('${exam.id}')">
+          <div class="assignment-info">
+            <h4>${exam.title}</h4>
+            <div class="assignment-meta">
+              <span><i class="fas fa-users"></i> ${exam.class}</span>
+              <span><i class="fas fa-clock"></i> ${exam.duration} min</span>
+              <span><i class="fas fa-book"></i> ${exam.subject}</span>
+            </div>
+          </div>
+          <div class="assignment-stats">
+            <div class="submission-count">${submissionCount}</div>
+            <span>Submitted</span>
+          </div>
+        </div>
+      `;
+    });
+    
+    examsList.innerHTML = examsHTML;
+    
+  } catch (error) {
+    console.error('Error loading exams:', error);
+    examsList.innerHTML = '<p style="color: var(--danger); text-align: center;">Error loading exams</p>';
+  }
+}
+
+// View exam results
+async function viewExamResults(examId = null) {
+  if (!examId) {
+    // Show list of all exams with results
+    const resultsContainer = document.getElementById('examResultsContainer');
+    const examsWithResults = mockServer.exams.filter(exam => 
+      exam.teacherId === 'TCH101' && 
+      mockServer.results.some(r => r.examId === exam.id)
+    );
+    
+    if (examsWithResults.length === 0) {
+      resultsContainer.innerHTML = `
+        <div style="text-align: center; padding: 20px; color: var(--gray);">
+          <i class="fas fa-poll" style="font-size: 36px; margin-bottom: 10px;"></i>
+          <p>No results available yet</p>
+        </div>
+      `;
+      return;
+    }
+    
+    let resultsHTML = '';
+    examsWithResults.forEach(exam => {
+      const results = mockServer.results.filter(r => r.examId === exam.id);
+      const avgScore = results.reduce((sum, r) => sum + r.score, 0) / results.length;
+      
+      resultsHTML += `
+        <div class="assignment-card" onclick="viewExamResults('${exam.id}')" style="margin-bottom: 10px;">
+          <div class="assignment-info">
+            <h4>${exam.title}</h4>
+            <div class="assignment-meta">
+              <span><i class="fas fa-users"></i> ${exam.class}</span>
+              <span><i class="fas fa-chart-bar"></i> ${results.length} submissions</span>
+            </div>
+          </div>
+          <div class="assignment-stats">
+            <div class="submission-count" style="color: var(--success);">${avgScore.toFixed(1)}%</div>
+            <span>Avg Score</span>
+          </div>
+        </div>
+      `;
+    });
+    
+    resultsContainer.innerHTML = resultsHTML;
+    return;
+  }
+  
+  // Show detailed results for specific exam
+  const exam = mockServer.exams.find(e => e.id === examId);
+  const results = await getExamResults(examId);
+  
+  document.getElementById('resultsExamTitle').textContent = exam.title;
+  const resultsTableBody = document.getElementById('resultsTableBody');
+  
+  if (results.length === 0) {
+    resultsTableBody.innerHTML = `
+      <tr>
+        <td colspan="6" style="text-align: center; padding: 30px;">
+          <i class="fas fa-chart-bar" style="font-size: 36px; color: var(--gray); margin-bottom: 10px;"></i>
+          <p>No submissions yet</p>
+        </td>
+      </tr>
+    `;
+  } else {
+    // Sort by score (highest first)
+    results.sort((a, b) => b.score - a.score);
+    
+    let tableHTML = '';
+    results.forEach((result, index) => {
+      const rank = index + 1;
+      const scoreColor = result.score >= 80 ? 'var(--success)' : 
+                        result.score >= 60 ? 'var(--warning)' : 'var(--danger)';
+      
+      tableHTML += `
+        <tr>
+          <td>
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <div class="student-avatar">${result.studentName.charAt(0)}</div>
+              ${result.studentName}
+            </div>
+          </td>
+          <td>${result.studentId}</td>
+          <td style="font-weight: 700; color: ${scoreColor};">${result.score.toFixed(1)}%</td>
+          <td>${result.timeTaken} min</td>
+          <td>${result.score >= 90 ? 'Excellent' : 
+                result.score >= 70 ? 'Good' : 
+                result.score >= 50 ? 'Average' : 'Needs Improvement'}</td>
+          <td>
+            <span style="background: ${rank <= 3 ? 'var(--primary)' : 'var(--gray-light)'}; 
+                          color: ${rank <= 3 ? 'white' : 'var(--dark)'}; 
+                          padding: 4px 12px; 
+                          border-radius: 20px;
+                          font-weight: 600;">
+              #${rank}
+            </span>
+          </td>
+        </tr>
+      `;
+    });
+    
+    resultsTableBody.innerHTML = tableHTML;
+  }
+  
+  openModal('resultsModal');
+}
+
+// Load students
+function loadStudents() {
+  const studentsTable = document.getElementById('studentsTable');
+  const totalStudents = document.getElementById('totalStudents');
+  const weakStudents = document.getElementById('weakStudents');
+  const avgScore = document.getElementById('avgScore');
+  
+  let weakCount = 0;
+  let totalScore = 0;
+  
+  let tableHTML = '';
+  mockServer.students.forEach(student => {
+    const score = student.avgScore;
+    totalScore += score;
+    
+    if (score < 50) weakCount++;
+    
+    const scoreColor = score >= 80 ? 'var(--success)' : 
+                      score >= 60 ? 'var(--warning)' : 'var(--danger)';
+    
+    tableHTML += `
+      <tr>
+        <td>
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <div class="student-avatar">${student.name.charAt(0)}</div>
+            <div>
+              <strong>${student.name}</strong><br>
+              <small>${student.email}</small>
+            </div>
+          </div>
+        </td>
+        <td>${student.id}</td>
+        <td>${student.class}</td>
+        <td>${student.examsTaken}</td>
+        <td style="font-weight: 600; color: ${scoreColor};">${score}%</td>
+        <td>
+          <div class="progress-indicator">
+            <div class="progress-fill" style="width: ${score}%; background: ${scoreColor};"></div>
+          </div>
+        </td>
+        <td>
+          <button class="btn btn-outline btn-small" onclick="viewStudentDetails('${student.id}')">
+            <i class="fas fa-eye"></i> View
+          </button>
+        </td>
+      </tr>
+    `;
+  });
+  
+  studentsTable.innerHTML = tableHTML;
+  totalStudents.textContent = mockServer.students.length;
+  weakStudents.textContent = weakCount;
+  avgScore.textContent = Math.round(totalScore / mockServer.students.length) + '%';
+}
+
+// Update dashboard based on filters
+function updateDashboard() {
+  const classSelect = document.getElementById('classSelect').value;
+  const subjectSelect = document.getElementById('subjectSelect').value;
+  
+  // Update stats based on current selection
+  const filteredStudents = mockServer.students.filter(student => 
+    student.class === classSelect
+  );
+  
+  if (filteredStudents.length > 0) {
+    const totalScore = filteredStudents.reduce((sum, student) => sum + student.avgScore, 0);
+    const weakCount = filteredStudents.filter(s => s.avgScore < 50).length;
+    
+    document.getElementById('totalStudents').textContent = filteredStudents.length;
+    document.getElementById('totalStudentsSub').textContent = `in ${classSelect}`;
+    document.getElementById('weakStudents').textContent = weakCount;
+    document.getElementById('avgScore').textContent = Math.round(totalScore / filteredStudents.length) + '%';
+  }
+  
+  // Reload exams for selected class
+  loadActiveExams();
+}
+
+// Modal functions
+function openModal(modalId) {
+  document.getElementById(modalId).style.display = 'flex';
+}
+
+function closeModal(modalId) {
+  document.getElementById(modalId).style.display = 'none';
+}
+
+// Notification system
+function showNotification(message, type = 'success') {
+  const notification = document.getElementById('notification');
+  const bgColor = type === 'success' ? 'var(--success)' : 
+                  type === 'warning' ? 'var(--warning)' : 
+                  type === 'danger' ? 'var(--danger)' : 'var(--primary)';
+  
+  notification.style.background = bgColor;
+  notification.innerHTML = `
+    <i class="fas fa-${type === 'success' ? 'check-circle' : 
+                    type === 'warning' ? 'exclamation-triangle' : 
+                    type === 'danger' ? 'times-circle' : 'info-circle'}"></i>
+    <span>${message}</span>
+  `;
+  notification.style.display = 'flex';
+  
+  setTimeout(() => {
+    notification.style.animation = 'slideOut 0.3s ease forwards';
+    setTimeout(() => {
+      notification.style.display = 'none';
+      notification.style.animation = 'slideIn 0.3s ease forwards';
+    }, 300);
+  }, 3000);
+}
+
+// Add student
+function addStudent(e) {
+  e.preventDefault();
+  
+  const name = document.getElementById('studentName').value;
+  const id = document.getElementById('studentId').value;
+  const email = document.getElementById('studentEmail').value;
+  const studentClass = document.getElementById('studentClass').value;
+  const college = document.getElementById('studentCollege').value;
+  
+  // Add to mock server
+  mockServer.students.push({
+    id,
+    name,
+    class: studentClass,
+    email,
+    examsTaken: 0,
+    avgScore: 0
+  });
+  
+  showNotification(`Student ${name} added successfully!`, 'success');
+  closeModal('studentModal');
+  loadStudents();
+  
+  // Reset form
+  document.getElementById('studentForm').reset();
+}
+
+// Filter students
+function filterStudents(filter) {
+  const studentsTable = document.getElementById('studentsTable');
+  let filtered = [...mockServer.students];
+  
+  switch(filter) {
+    case 'weak':
+      filtered = filtered.filter(s => s.avgScore < 50);
+      break;
+    case 'good':
+      filtered = filtered.filter(s => s.avgScore >= 75);
+      break;
+    case 'all':
+    default:
+      break;
+  }
+  
+  let tableHTML = '';
+  filtered.forEach(student => {
+    const score = student.avgScore;
+    const scoreColor = score >= 80 ? 'var(--success)' : 
+                      score >= 60 ? 'var(--warning)' : 'var(--danger)';
+    
+    tableHTML += `
+      <tr>
+        <td>
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <div class="student-avatar">${student.name.charAt(0)}</div>
+            <div>
+              <strong>${student.name}</strong><br>
+              <small>${student.email}</small>
+            </div>
+          </div>
+        </td>
+        <td>${student.id}</td>
+        <td>${student.class}</td>
+        <td>${student.examsTaken}</td>
+        <td style="font-weight: 600; color: ${scoreColor};">${score}%</td>
+        <td>
+          <div class="progress-indicator">
+            <div class="progress-fill" style="width: ${score}%; background: ${scoreColor};"></div>
+          </div>
+        </td>
+        <td>
+          <button class="btn btn-outline btn-small" onclick="viewStudentDetails('${student.id}')">
+            <i class="fas fa-eye"></i> View
+          </button>
+        </td>
+      </tr>
+    `;
+  });
+  
+  studentsTable.innerHTML = tableHTML;
+}
+
+// View student details
+function viewStudentDetails(studentId) {
+  const student = mockServer.students.find(s => s.id === studentId);
+  const studentResults = mockServer.results.filter(r => r.studentId === studentId);
+  
+  let detailsHTML = `
+    <div style="padding: 20px; background: var(--gray-light); border-radius: var(--radius-sm); margin-bottom: 20px;">
+      <h3>${student.name}</h3>
+      <p><strong>ID:</strong> ${student.id}</p>
+      <p><strong>Class:</strong> ${student.class}</p>
+      <p><strong>Email:</strong> ${student.email}</p>
+      <p><strong>Average Score:</strong> ${student.avgScore}%</p>
+    </div>
+  `;
+  
+  if (studentResults.length > 0) {
+    detailsHTML += '<h4>Exam History:</h4><ul>';
+    studentResults.forEach(result => {
+      const exam = mockServer.exams.find(e => e.id === result.examId);
+      detailsHTML += `
+        <li style="margin-bottom: 10px; padding: 10px; background: white; border-radius: var(--radius-sm);">
+          <strong>${exam?.title || 'Unknown Exam'}:</strong> ${result.score.toFixed(1)}% (${result.timeTaken} min)
+        </li>
+      `;
+    });
+    detailsHTML += '</ul>';
+  }
+  
+  showNotification(detailsHTML, 'info');
+}
+
+// Other utility functions
+function refreshAllData() {
+  showNotification('Refreshing dashboard data...', 'info');
+  updateDashboard();
+  loadActiveExams();
+  setTimeout(() => {
+    showNotification('Dashboard refreshed successfully!', 'success');
+  }, 1000);
+}
+
+function openStudentModal() {
+  openModal('studentModal');
+}
+
+function openExamModal() {
+  // For teacher, just show a preview of what they're generating
+  document.getElementById('generatedExamPreview').style.display = 'block';
+  document.getElementById('examQuestionsContainer').innerHTML = `
+    <div style="text-align: center; padding: 20px; color: var(--gray);">
+      <i class="fas fa-spinner fa-spin"></i>
+      <p>Exam will be generated based on your study material</p>
+      <small>Note: Exam will be sent directly to selected class</small>
+    </div>
+  `;
+}
+
+function refreshExams() {
+  loadActiveExams();
+  showNotification('Exams list refreshed', 'success');
+}
+
+function showAllExams() {
+  // Show all exams created by teacher
+  const teacherExams = mockServer.exams.filter(exam => exam.teacherId === 'TCH101');
+  let message = `You have created ${teacherExams.length} exams:\n\n`;
+  
+  teacherExams.forEach(exam => {
+    const results = mockServer.results.filter(r => r.examId === exam.id);
+    message += `• ${exam.title} (${exam.class}) - ${results.length} submissions\n`;
+  });
+  
+  showNotification(message, 'info');
+}
+
+function generatePerformanceReport() {
+  showNotification('Generating performance report...', 'info');
+  setTimeout(() => {
+    showNotification('Report generated and downloaded!', 'success');
+  }, 2000);
+}
+
+// Placeholder functions for other actions
+function openAssignmentModal() {
+  showNotification('Assignment creation feature coming soon!', 'info');
+}
+
+function sendBulkNotice() {
+  showNotification('Bulk notice feature coming soon!', 'info');
+}
+
+function generateReport() {
+  showNotification('Report generation feature coming soon!', 'info');
+}
+
+function openAIAssistant() {
+  showNotification('AI Assistant feature coming soon!', 'info');
+}
+
+function markAttendance() {
+  showNotification('Attendance marking feature coming soon!', 'info');
+}
+
+function showAnalytics() {
+  showNotification('Detailed analytics feature coming soon!', 'info');
+}
+
+function viewGeneratedExams() {
+  const teacherExams = mockServer.exams.filter(exam => exam.teacherId === 'TCH101');
+  let message = `Your Generated Exams (${teacherExams.length}):\n\n`;
+  
+  teacherExams.forEach((exam, index) => {
+    message += `${index + 1}. ${exam.title}\n   Class: ${exam.class}\n   Date: ${new Date(exam.generatedAt).toLocaleDateString()}\n   Status: ${exam.status}\n\n`;
+  });
+  
+  showNotification(message, 'info');
+}
+
+function showAllStudents() {
+  const total = mockServer.students.length;
+  const classes = [...new Set(mockServer.students.map(s => s.class))];
+  let message = `Total Students: ${total}\n\n`;
+  
+  classes.forEach(cls => {
+    const count = mockServer.students.filter(s => s.class === cls).length;
+    message += `• ${cls}: ${count} students\n`;
+  });
+  
+  showNotification(message, 'info');
+}
+</script>
+</body>
+</html>

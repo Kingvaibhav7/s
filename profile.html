@@ -1,0 +1,1536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Study-Buddy | Profile Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', 'Segoe UI', sans-serif;
+        }
+
+        :root {
+            --primary: #4f46e5;
+            --primary-dark: #4338ca;
+            --secondary: #06b6d4;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --dark: #111827;
+            --light: #f8fafc;
+            --gray: #6b7280;
+            --light-gray: #e5e7eb;
+            --sidebar-width: 260px;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: var(--dark);
+        }
+
+        /* Notification */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--success);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(16, 185, 129, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            z-index: 1001;
+            transform: translateX(150%);
+            transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification.error {
+            background: var(--danger);
+        }
+
+        .notification.warning {
+            background: var(--warning);
+        }
+
+        /* Container */
+        .container {
+            display: flex;
+            min-height: 100vh;
+            background: rgba(255, 255, 255, 0.95);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            margin: 20px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: linear-gradient(180deg, var(--dark) 0%, #1f2937 100%);
+            color: white;
+            padding: 30px 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .sidebar::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, transparent, rgba(79, 70, 229, 0.1), transparent);
+            transform: translateX(-100%);
+            animation: shimmer 3s infinite;
+        }
+
+        @keyframes shimmer {
+            100% { transform: translateX(100%); }
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0 25px 30px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 30px;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .logo h2 {
+            font-size: 22px;
+            background: linear-gradient(to right, #38bdf8, #22c55e);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            font-weight: 700;
+        }
+
+        .nav-menu {
+            list-style: none;
+            padding: 0 20px;
+        }
+
+        .nav-item {
+            margin-bottom: 8px;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px 20px;
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            border-radius: 12px;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            transform: translateX(5px);
+        }
+
+        .nav-link.active {
+            background: linear-gradient(90deg, var(--primary), var(--primary-dark));
+            box-shadow: 0 4px 15px rgba(79, 70, 229, 0.3);
+        }
+
+        .nav-link i {
+            font-size: 18px;
+            width: 20px;
+            text-align: center;
+        }
+
+        .sidebar-footer {
+            position: absolute;
+            bottom: 30px;
+            left: 0;
+            right: 0;
+            padding: 20px 25px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .user-mini {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .user-mini-img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--primary);
+        }
+
+        .user-mini-info h4 {
+            font-size: 14px;
+            margin-bottom: 2px;
+        }
+
+        .user-mini-info p {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        /* Main Content */
+        .main {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid var(--light-gray);
+        }
+
+        .header h1 {
+            font-size: 28px;
+            color: var(--dark);
+            font-weight: 700;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .search-box {
+            position: relative;
+        }
+
+        .search-box input {
+            padding: 12px 20px 12px 45px;
+            border: 2px solid var(--light-gray);
+            border-radius: 12px;
+            width: 250px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray);
+        }
+
+        .notification-btn {
+            background: none;
+            border: none;
+            font-size: 20px;
+            color: var(--gray);
+            cursor: pointer;
+            position: relative;
+            padding: 10px;
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: var(--danger);
+            color: white;
+            font-size: 10px;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Profile Card */
+        .profile-card {
+            background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+            padding: 30px;
+            border-radius: 20px;
+            display: flex;
+            gap: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .profile-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 200px;
+            height: 200px;
+            background: linear-gradient(45deg, var(--primary), transparent);
+            border-radius: 50%;
+            transform: translate(100px, -100px);
+            opacity: 0.1;
+        }
+
+        .profile-image-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            min-width: 180px;
+        }
+
+        .profile-image-container {
+            position: relative;
+            width: 150px;
+            height: 150px;
+        }
+
+        .profile-image {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid var(--primary);
+            box-shadow: 0 10px 25px rgba(79, 70, 229, 0.2);
+            transition: transform 0.3s ease;
+        }
+
+        .profile-image:hover {
+            transform: scale(1.05);
+        }
+
+        .image-upload-btn {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            background: var(--primary);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .image-upload-btn:hover {
+            background: var(--primary-dark);
+            transform: scale(1.1);
+        }
+
+        .upload-hint {
+            font-size: 12px;
+            color: var(--gray);
+            text-align: center;
+        }
+
+        .profile-info {
+            flex: 1;
+        }
+
+        .profile-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .profile-header h3 {
+            font-size: 24px;
+            color: var(--dark);
+            font-weight: 700;
+        }
+
+        .verification-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--success);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 13px;
+        }
+
+        .profile-form {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 5px;
+        }
+
+        .form-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            color: var(--dark);
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .form-label i {
+            color: var(--primary);
+            font-size: 16px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 14px 20px;
+            border: 2px solid var(--light-gray);
+            border-radius: 12px;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        .form-input:disabled {
+            background: #f1f5f9;
+            cursor: not-allowed;
+        }
+
+        .save-profile-btn {
+            grid-column: span 2;
+            padding: 16px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 8px 20px rgba(79, 70, 229, 0.3);
+        }
+
+        .save-profile-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 25px rgba(79, 70, 229, 0.4);
+        }
+
+        /* Stats Section */
+        .stats-section {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 16px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 6px;
+            height: 100%;
+        }
+
+        .stat-card:nth-child(1)::before { background: var(--primary); }
+        .stat-card:nth-child(2)::before { background: var(--success); }
+        .stat-card:nth-child(3)::before { background: var(--warning); }
+        .stat-card:nth-child(4)::before { background: var(--secondary); }
+
+        .stat-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            color: white;
+        }
+
+        .stat-card:nth-child(1) .stat-icon { background: var(--primary); }
+        .stat-card:nth-child(2) .stat-icon { background: var(--success); }
+        .stat-card:nth-child(3) .stat-icon { background: var(--warning); }
+        .stat-card:nth-child(4) .stat-icon { background: var(--secondary); }
+
+        .stat-title {
+            font-size: 14px;
+            color: var(--gray);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 10px;
+        }
+
+        .stat-trend {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 13px;
+        }
+
+        .trend-up { color: var(--success); }
+        .trend-down { color: var(--danger); }
+
+        /* Content Sections */
+        .content-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .content-card {
+            background: white;
+            padding: 25px;
+            border-radius: 16px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            transition: all 0.3s ease;
+        }
+
+        .content-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--light-gray);
+        }
+
+        .card-header i {
+            font-size: 24px;
+            color: var(--primary);
+        }
+
+        .card-header h3 {
+            font-size: 18px;
+            color: var(--dark);
+            font-weight: 600;
+        }
+
+        .task-list {
+            list-style: none;
+        }
+
+        .task-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .task-item:last-child {
+            border-bottom: none;
+        }
+
+        .task-checkbox {
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--light-gray);
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .task-checkbox.checked {
+            background: var(--success);
+            border-color: var(--success);
+            color: white;
+        }
+
+        .task-text {
+            flex: 1;
+            font-size: 14px;
+        }
+
+        .task-text.completed {
+            text-decoration: line-through;
+            color: var(--gray);
+        }
+
+        .task-date {
+            font-size: 12px;
+            color: var(--gray);
+            background: #f1f5f9;
+            padding: 4px 10px;
+            border-radius: 12px;
+        }
+
+        /* Study History */
+        .history-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px 0;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .history-item:last-child {
+            border-bottom: none;
+        }
+
+        .history-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 18px;
+        }
+
+        .history-content {
+            flex: 1;
+        }
+
+        .history-title {
+            font-size: 15px;
+            font-weight: 500;
+            margin-bottom: 5px;
+        }
+
+        .history-meta {
+            display: flex;
+            gap: 15px;
+            font-size: 12px;
+            color: var(--gray);
+        }
+
+        .history-score {
+            font-weight: 600;
+            color: var(--success);
+        }
+
+        /* Questions */
+        .question-item {
+            padding: 15px 0;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .question-item:last-child {
+            border-bottom: none;
+        }
+
+        .question-text {
+            font-size: 15px;
+            font-weight: 500;
+            margin-bottom: 10px;
+    position: relative;
+    padding-left: 20px;
+        }
+
+.question-text::before {
+    content: '•';
+    position: absolute;
+    left: 0;
+    color: var(--primary);
+    font-size: 20px;
+}
+
+.question-meta {
+    display: flex;
+    gap: 15px;
+    font-size: 12px;
+    color: var(--gray);
+}
+
+.question-count {
+    background: #eef2ff;
+    color: var(--primary);
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-weight: 500;
+}
+
+/* Recent Activity */
+.activity-list {
+    list-style: none;
+}
+
+.activity-item {
+    display: flex;
+    gap: 15px;
+    padding: 15px 0;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.activity-item:last-child {
+    border-bottom: none;
+}
+
+.activity-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #eef2ff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--primary);
+    font-size: 16px;
+}
+
+.activity-content {
+    flex: 1;
+}
+
+.activity-text {
+    font-size: 14px;
+    margin-bottom: 5px;
+}
+
+.activity-time {
+    font-size: 12px;
+    color: var(--gray);
+}
+
+/* Responsive */
+@media (max-width: 1200px) {
+    .content-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .stats-section {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .container {
+        flex-direction: column;
+        margin: 10px;
+    }
+    
+    .sidebar {
+        width: 100%;
+        padding: 20px;
+    }
+    
+    .nav-menu {
+        display: flex;
+        overflow-x: auto;
+        gap: 10px;
+        padding-bottom: 10px;
+    }
+    
+    .nav-item {
+        margin-bottom: 0;
+    }
+    
+    .nav-link {
+        white-space: nowrap;
+    }
+    
+    .sidebar-footer {
+        position: static;
+        margin-top: 20px;
+    }
+    
+    .profile-card {
+        flex-direction: column;
+        text-align: center;
+    }
+    
+    .profile-form {
+        grid-template-columns: 1fr;
+    }
+    
+    .save-profile-btn {
+        grid-column: span 1;
+    }
+    
+    .stats-section {
+        grid-template-columns: 1fr;
+    }
+    
+    .search-box input {
+        width: 200px;
+    }
+}
+
+/* Animation */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.profile-card,
+.stat-card,
+.content-card {
+    animation: fadeIn 0.6s ease forwards;
+    opacity: 0;
+}
+
+.profile-card { animation-delay: 0.1s; }
+.stat-card:nth-child(1) { animation-delay: 0.2s; }
+.stat-card:nth-child(2) { animation-delay: 0.3s; }
+.stat-card:nth-child(3) { animation-delay: 0.4s; }
+.stat-card:nth-child(4) { animation-delay: 0.5s; }
+.content-card:nth-child(1) { animation-delay: 0.6s; }
+.content-card:nth-child(2) { animation-delay: 0.7s; }
+    </style>
+</head>
+
+<body>
+
+<!-- Notification -->
+<div class="notification" id="notification">
+    <i class="fas fa-check-circle"></i>
+    <span id="notificationText">Welcome to your profile dashboard!</span>
+</div>
+
+<div class="container">
+
+<!-- Sidebar -->
+<div class="sidebar">
+    <div class="logo">
+        <div class="logo-icon">
+            <i class="fas fa-graduation-cap"></i>
+        </div>
+        <h2>Study-Buddy</h2>
+    </div>
+
+    <ul class="nav-menu">
+        <li class="nav-item">
+            <a href="home.html" class="nav-link">
+                <i class="fas fa-home"></i>
+                <span>Dashboard</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a href="profile.html" class="nav-link active">
+                <i class="fas fa-user-circle"></i>
+                <span>Profile</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a href="exam.html" class="nav-link">
+                <i class="fas fa-file-alt"></i>
+                <span>Exam Mode</span>
+            </a>
+        </li>
+        
+        <li class="nav-item">
+            <a href="login.html" class="nav-link" onclick="logout()">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Logout</span>
+            </a>
+        </li>
+    </ul>
+
+    <div class="sidebar-footer">
+        <div class="user-mini">
+            <img src="https://images.unsplash.com/photo-1494790108755-2616b612b786?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=300&q=80" 
+                 alt="User" class="user-mini-img">
+            <div class="user-mini-info">
+                <h4>Alex Johnson</h4>
+                <p>Computer Science</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Main Content -->
+<div class="main">
+
+<!-- Header -->
+<div class="header">
+    <h1>Profile Dashboard</h1>
+    <div class="header-actions">
+        <div class="search-box">
+            <i class="fas fa-search"></i>
+            <input type="text" placeholder="Search profile...">
+        </div>
+        <button class="notification-btn">
+            <i class="fas fa-bell"></i>
+            <span class="notification-badge">3</span>
+        </button>
+    </div>
+</div>
+
+<!-- Profile Card -->
+<div class="profile-card">
+    <div class="profile-image-section">
+        <div class="profile-image-container">
+            <img id="profilePic" src="https://images.unsplash.com/photo-1494790108755-2616b612b786?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=300&q=80" 
+                 alt="Profile" class="profile-image">
+            <button class="image-upload-btn" onclick="document.getElementById('imageUpload').click()">
+                <i class="fas fa-camera"></i>
+            </button>
+            <input type="file" id="imageUpload" accept="image/*" style="display: none;" onchange="uploadImage(event)">
+        </div>
+        <p class="upload-hint">Click camera icon to update photo</p>
+    </div>
+
+    <div class="profile-info">
+        <div class="profile-header">
+            <h3>My Profile</h3>
+            <div class="verification-badge">
+                <i class="fas fa-check-circle"></i>
+                <span>Verified Student</span>
+            </div>
+        </div>
+
+        <form id="profileForm" class="profile-form">
+            <div class="form-group">
+                <label class="form-label">
+                    <i class="fas fa-user"></i>
+                    <span>Full Name</span>
+                </label>
+                <input type="text" class="form-input" id="name" value="Alex Johnson" required>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">
+                    <i class="fas fa-envelope"></i>
+                    <span>Email Address</span>
+                </label>
+                <input type="email" class="form-input" id="email" value="alex.johnson@university.edu" required>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">
+                    <i class="fas fa-graduation-cap"></i>
+                    <span>Course / Major</span>
+                </label>
+                <input type="text" class="form-input" id="course" value="Computer Science" required>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">
+                    <i class="fas fa-building"></i>
+                    <span>University</span>
+                </label>
+                <input type="text" class="form-input" id="university" value="Stanford University" required>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">
+                    <i class="fas fa-phone"></i>
+                    <span>Phone Number</span>
+                </label>
+                <input type="tel" class="form-input" id="phone" value="+1 (555) 123-4567">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <span>Location</span>
+                </label>
+                <input type="text" class="form-input" id="location" value="San Francisco, CA">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">
+                    <i class="fas fa-calendar"></i>
+                    <span>Joined Date</span>
+                </label>
+                <input type="text" class="form-input" id="joinedDate" value="March 15, 2023" disabled>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">
+                    <i class="fas fa-id-card"></i>
+                    <span>Student ID</span>
+                </label>
+                <input type="text" class="form-input" id="studentId" value="STU-2023-7890" disabled>
+            </div>
+
+            <button type="submit" class="save-profile-btn">
+                <i class="fas fa-save"></i>
+                <span>Save Profile Changes</span>
+            </button>
+        </form>
+    </div>
+</div>
+
+<!-- Stats Section -->
+<div class="stats-section">
+    <div class="stat-card">
+        <div class="stat-header">
+            <div class="stat-icon">
+                <i class="fas fa-star"></i>
+            </div>
+            <div>
+                <div class="stat-title">Weekly Points</div>
+                <div class="stat-value">1,450</div>
+                <div class="stat-trend trend-up">
+                    <i class="fas fa-arrow-up"></i>
+                    <span>12% from last week</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-header">
+            <div class="stat-icon">
+                <i class="fas fa-brain"></i>
+            </div>
+            <div>
+                <div class="stat-title">Focus Score</div>
+                <div class="stat-value">92%</div>
+                <div class="stat-trend trend-up">
+                    <i class="fas fa-arrow-up"></i>
+                    <span>8% improvement</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-header">
+            <div class="stat-icon">
+                <i class="fas fa-clock"></i>
+            </div>
+            <div>
+                <div class="stat-title">Study Hours</div>
+                <div class="stat-value">42.5h</div>
+                <div class="stat-trend trend-down">
+                    <i class="fas fa-arrow-down"></i>
+                    <span>3% less than last week</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-header">
+            <div class="stat-icon">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <div>
+                <div class="stat-title">Completion Rate</div>
+                <div class="stat-value">87%</div>
+                <div class="stat-trend trend-up">
+                    <i class="fas fa-arrow-up"></i>
+                    <span>5% increase</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Content Grid -->
+<div class="content-grid">
+    <!-- Focus Points -->
+    <div class="content-card">
+        <div class="card-header">
+            <i class="fas fa-bullseye"></i>
+            <h3>🎯 Focus Points</h3>
+        </div>
+        <ul class="task-list">
+            <li class="task-item">
+                <div class="task-checkbox checked">
+                    <i class="fas fa-check"></i>
+                </div>
+                <span class="task-text completed">Data Structures Revision - Arrays & Linked Lists</span>
+                <span class="task-date">Today</span>
+            </li>
+            <li class="task-item">
+                <div class="task-checkbox checked">
+                    <i class="fas fa-check"></i>
+                </div>
+                <span class="task-text completed">DBMS Practice - Normalization Problems</span>
+                <span class="task-date">Today</span>
+            </li>
+            <li class="task-item">
+                <div class="task-checkbox">
+                </div>
+                <span class="task-text">Final Year Project Research Paper Reading</span>
+                <span class="task-date">Tomorrow</span>
+            </li>
+            <li class="task-item">
+                <div class="task-checkbox">
+                </div>
+                <span class="task-text">Machine Learning Assignment - Linear Regression</span>
+                <span class="task-date">Sep 28</span>
+            </li>
+            <li class="task-item">
+                <div class="task-checkbox">
+                </div>
+                <span class="task-text">System Design Interview Preparation</span>
+                <span class="task-date">Sep 30</span>
+            </li>
+        </ul>
+    </div>
+
+    <!-- Study History -->
+    <div class="content-card">
+        <div class="card-header">
+            <i class="fas fa-history"></i>
+            <h3>📜 Study History</h3>
+        </div>
+        <div class="history-list">
+            <div class="history-item">
+                <div class="history-icon">
+                    <i class="fas fa-code"></i>
+                </div>
+                <div class="history-content">
+                    <div class="history-title">Completed AngularJS Basics Course</div>
+                    <div class="history-meta">
+                        <span>2 hours ago</span>
+                        <span class="history-score">Score: 94%</span>
+                    </div>
+                </div>
+            </div>
+            <div class="history-item">
+                <div class="history-icon">
+                    <i class="fas fa-database"></i>
+                </div>
+                <div class="history-content">
+                    <div class="history-title">Practiced 50 MCQs (Database Management)</div>
+                    <div class="history-meta">
+                        <span>Yesterday</span>
+                        <span class="history-score">Score: 88%</span>
+                    </div>
+                </div>
+            </div>
+            <div class="history-item">
+                <div class="history-icon">
+                    <i class="fas fa-file-alt"></i>
+                </div>
+                <div class="history-content">
+                    <div class="history-title">Used Exam Mode - Mock Test Series</div>
+                    <div class="history-meta">
+                        <span>Sep 20</span>
+                        <span>Duration: 2h 15m</span>
+                    </div>
+                </div>
+            </div>
+            <div class="history-item">
+                <div class="history-icon">
+                    <i class="fas fa-chart-bar"></i>
+                </div>
+                <div class="history-content">
+                    <div class="history-title">Data Analysis Project Review</div>
+                    <div class="history-meta">
+                        <span>Sep 18</span>
+                        <span class="history-score">Grade: A</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Repeated Questions -->
+    <div class="content-card">
+        <div class="card-header">
+            <i class="fas fa-question-circle"></i>
+            <h3>❓ Frequently Asked Questions</h3>
+        </div>
+        <div class="questions-list">
+            <div class="question-item">
+                <div class="question-text">What is Normalization in DBMS? Explain with examples.</div>
+                <div class="question-meta">
+                    <span>Asked 12 times</span>
+                    <span class="question-count">Database</span>
+                </div>
+            </div>
+            <div class="question-item">
+                <div class="question-text">Difference between GET and POST methods in HTTP.</div>
+                <div class="question-meta">
+                    <span>Asked 8 times</span>
+                    <span class="question-count">Web Tech</span>
+                </div>
+            </div>
+            <div class="question-item">
+                <div class="question-text">Explain different OS Scheduling Algorithms.</div>
+                <div class="question-meta">
+                    <span>Asked 10 times</span>
+                    <span class="question-count">OS</span>
+                </div>
+            </div>
+            <div class="question-item">
+                <div class="question-text">What is Time Complexity? Analyze common algorithms.</div>
+                <div class="question-meta">
+                    <span>Asked 15 times</span>
+                    <span class="question-count">DSA</span>
+                </div>
+            </div>
+            <div class="question-item">
+                <div class="question-text">Explain TCP vs UDP with real-world applications.</div>
+                <div class="question-meta">
+                    <span>Asked 7 times</span>
+                    <span class="question-count">Networking</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="content-card">
+        <div class="card-header">
+            <i class="fas fa-bolt"></i>
+            <h3>⚡ Recent Activity</h3>
+        </div>
+        <ul class="activity-list">
+            <li class="activity-item">
+                <div class="activity-icon">
+                    <i class="fas fa-trophy"></i>
+                </div>
+                <div class="activity-content">
+                    <div class="activity-text">Achieved "Weekend Warrior" badge for 20+ study hours</div>
+                    <div class="activity-time">2 hours ago</div>
+                </div>
+            </li>
+            <li class="activity-item">
+                <div class="activity-icon">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <div class="activity-content">
+                    <div class="activity-text">Focus score increased from 85% to 92% this week</div>
+                    <div class="activity-time">Yesterday</div>
+                </div>
+            </li>
+            <li class="activity-item">
+                <div class="activity-icon">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="activity-content">
+                    <div class="activity-text">Joined "Advanced Algorithms" study group</div>
+                    <div class="activity-time">Sep 22</div>
+                </div>
+            </li>
+            <li class="activity-item">
+                <div class="activity-icon">
+                    <i class="fas fa-book"></i>
+                </div>
+                <div class="activity-content">
+                    <div class="activity-text">Added 3 new resources to your library</div>
+                    <div class="activity-time">Sep 21</div>
+                </div>
+            </li>
+            <li class="activity-item">
+                <div class="activity-icon">
+                    <i class="fas fa-share-alt"></i>
+                </div>
+                <div class="activity-content">
+                    <div class="activity-text">Shared study notes with 5 classmates</div>
+                    <div class="activity-time">Sep 20</div>
+                </div>
+            </li>
+        </ul>
+    </div>
+</div>
+
+</div>
+</div>
+
+<script>
+    // DOM Elements
+    const notification = document.getElementById('notification');
+    const notificationText = document.getElementById('notificationText');
+    const profileForm = document.getElementById('profileForm');
+    const imageUpload = document.getElementById('imageUpload');
+    const profilePic = document.getElementById('profilePic');
+    
+    // Show Notification
+    function showNotification(message, type = 'success') {
+        notificationText.textContent = message;
+        notification.className = 'notification';
+        notification.classList.add('show');
+        
+        if (type === 'success') {
+            notification.style.background = 'var(--success)';
+        } else if (type === 'error') {
+            notification.style.background = 'var(--danger)';
+            notification.classList.add('error');
+        } else if (type === 'warning') {
+            notification.style.background = 'var(--warning)';
+            notification.classList.add('warning');
+        }
+        
+        setTimeout(() => {
+            notification.classList.remove('show');
+        }, 3000);
+    }
+    
+    // Upload Image
+    function uploadImage(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        
+        if (!file.type.match('image.*')) {
+            showNotification('Please select an image file', 'error');
+            return;
+        }
+        
+        if (file.size > 5 * 1024 * 1024) {
+            showNotification('Image size should be less than 5MB', 'error');
+            return;
+        }
+        
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            profilePic.src = e.target.result;
+            // Save to localStorage
+            localStorage.setItem('studyBuddyProfilePic', e.target.result);
+            showNotification('Profile picture updated successfully!', 'success');
+        };
+        reader.readAsDataURL(file);
+    }
+    
+    // Save Profile
+    profileForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        // Get form values
+        const formData = {
+            name: document.getElementById('name').value.trim(),
+            email: document.getElementById('email').value.trim(),
+            course: document.getElementById('course').value.trim(),
+            university: document.getElementById('university').value.trim(),
+            phone: document.getElementById('phone').value.trim(),
+            location: document.getElementById('location').value.trim(),
+            studentId: document.getElementById('studentId').value.trim(),
+            joinedDate: document.getElementById('joinedDate').value.trim()
+        };
+        
+        // Validation
+        if (!formData.name || !formData.email || !formData.course) {
+            showNotification('Please fill all required fields', 'error');
+            return;
+        }
+        
+        // Email validation
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(formData.email)) {
+            showNotification('Please enter a valid email address', 'error');
+            return;
+        }
+        
+        // Save to localStorage (simulated backend)
+        localStorage.setItem('studyBuddyProfile', JSON.stringify(formData));
+        
+        // Update mini profile in sidebar
+        const userMiniName = document.querySelector('.user-mini-info h4');
+        if (userMiniName) {
+            userMiniName.textContent = formData.name;
+        }
+        
+        // Show success message
+        showNotification('Profile updated successfully!', 'success');
+        
+        // Add animation to save button
+        const saveBtn = this.querySelector('.save-profile-btn');
+        saveBtn.innerHTML = '<i class="fas fa-check"></i><span>Saved Successfully!</span>';
+        saveBtn.style.background = 'var(--success)';
+        
+        setTimeout(() => {
+            saveBtn.innerHTML = '<i class="fas fa-save"></i><span>Save Profile Changes</span>';
+            saveBtn.style.background = 'linear-gradient(135deg, var(--primary), var(--primary-dark))';
+        }, 2000);
+    });
+    
+    // Task Checkbox Toggle
+    document.querySelectorAll('.task-checkbox').forEach(checkbox => {
+        checkbox.addEventListener('click', function() {
+            const taskText = this.nextElementSibling;
+            if (this.classList.contains('checked')) {
+                this.classList.remove('checked');
+                taskText.classList.remove('completed');
+                this.innerHTML = '';
+                showNotification('Task marked as incomplete', 'warning');
+            } else {
+                this.classList.add('checked');
+                this.innerHTML = '<i class="fas fa-check"></i>';
+                taskText.classList.add('completed');
+                showNotification('Task completed! 🎉', 'success');
+            }
+        });
+    });
+    
+    // Notification Bell Click
+    document.querySelector('.notification-btn').addEventListener('click', function() {
+        showNotification('You have 3 unread notifications', 'warning');
+        this.querySelector('.notification-badge').style.display = 'none';
+    });
+    
+    // Logout Function
+    function logout() {
+        if (confirm('Are you sure you want to logout?')) {
+            showNotification('Logging out...', 'warning');
+            setTimeout(() => {
+                // Redirect to login page
+                window.location.href = 'login.html';
+            }, 1500);
+        }
+    }
+    
+    // Load saved data on page load
+    window.addEventListener('DOMContentLoaded', () => {
+        // Load profile data from localStorage
+        const savedProfile = localStorage.getItem('studyBuddyProfile');
+        if (savedProfile) {
+            const profile = JSON.parse(savedProfile);
+            Object.keys(profile).forEach(key => {
+                const element = document.getElementById(key);
+                if (element) {
+                    element.value = profile[key];
+                }
+            });
+        }
+        
+        // Load profile picture
+        const savedPic = localStorage.getItem('studyBuddyProfilePic');
+        if (savedPic) {
+            profilePic.src = savedPic;
+        }
+        
+        // Show welcome notification
+        setTimeout(() => {
+            showNotification('Welcome to your personalized dashboard!', 'success');
+        }, 500);
+        
+        // Initialize tooltips for icons
+        document.querySelectorAll('.nav-link, .stat-icon, .history-icon').forEach(el => {
+            el.addEventListener('mouseenter', function() {
+                this.style.transform = 'scale(1.05)';
+            });
+            el.addEventListener('mouseleave', function() {
+                this.style.transform = 'scale(1)';
+            });
+        });
+    });
+    
+    // Search functionality
+    const searchInput = document.querySelector('.search-box input');
+    searchInput.addEventListener('input', function(e) {
+        const searchTerm = e.target.value.toLowerCase();
+        const tasks = document.querySelectorAll('.task-text');
+        const questions = document.querySelectorAll('.question-text');
+        const activities = document.querySelectorAll('.activity-text');
+        
+        // Search in tasks
+        tasks.forEach(task => {
+            const taskItem = task.closest('.task-item');
+            if (task.textContent.toLowerCase().includes(searchTerm)) {
+                taskItem.style.display = 'flex';
+                taskItem.style.animation = 'fadeIn 0.3s ease';
+            } else {
+                taskItem.style.display = 'none';
+            }
+        });
+        
+        // Search in questions
+        questions.forEach(question => {
+            const questionItem = question.closest('.question-item');
+            if (question.textContent.toLowerCase().includes(searchTerm)) {
+                questionItem.style.display = 'block';
+                questionItem.style.animation = 'fadeIn 0.3s ease';
+            } else {
+                questionItem.style.display = 'none';
+            }
+        });
+        
+        // Search in activities
+        activities.forEach(activity => {
+            const activityItem = activity.closest('.activity-item');
+            if (activity.textContent.toLowerCase().includes(searchTerm)) {
+                activityItem.style.display = 'flex';
+                activityItem.style.animation = 'fadeIn 0.3s ease';
+            } else {
+                activityItem.style.display = 'none';
+            }
+        });
+    });
+</script>
+
+</body>
+</html>

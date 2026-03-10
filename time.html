@@ -1,0 +1,1431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Study-Buddy | Smart Timetable</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary: #4a6cf7;
+            --primary-dark: #3a5be0;
+            --secondary: #6c757d;
+            --success: #28a745;
+            --warning: #ffc107;
+            --danger: #dc3545;
+            --light: #f8f9fa;
+            --dark: #343a40;
+            --new-study: #4a6cf7;
+            --revision: #ffc107;
+            --practice: #28a745;
+            --test: #dc3545;
+            --border-radius: 12px;
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            --transition: all 0.3s ease;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: var(--dark);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        .header p {
+            color: var(--secondary);
+            font-size: 1.1rem;
+        }
+        
+        /* Day Selector */
+        .day-selector {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: white;
+            padding: 20px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .day-nav {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        
+        .day-btn {
+            padding: 10px 20px;
+            border: 2px solid #e9ecef;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .day-btn:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+        
+        .day-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+        
+        .date-picker {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .date-input {
+            padding: 10px 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+        
+        /* Main Content Layout */
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1.5fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        
+        @media (max-width: 900px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        /* Add Slot Section */
+        .add-slot-section {
+            background: white;
+            padding: 25px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            height: fit-content;
+        }
+        
+        .section-title {
+            font-size: 1.5rem;
+            color: var(--dark);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark);
+            font-size: 0.95rem;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(74, 108, 247, 0.1);
+        }
+        
+        .time-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        
+        .study-type-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .study-type-btn {
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: center;
+            font-weight: 500;
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .study-type-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .study-type-btn.active {
+            border-color: var(--primary);
+            background: rgba(74, 108, 247, 0.05);
+        }
+        
+        .type-new-study {
+            border-left: 4px solid var(--new-study);
+        }
+        
+        .type-revision {
+            border-left: 4px solid var(--revision);
+        }
+        
+        .type-practice {
+            border-left: 4px solid var(--practice);
+        }
+        
+        .type-test {
+            border-left: 4px solid var(--test);
+        }
+        
+        .priority-buttons {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .priority-btn {
+            flex: 1;
+            padding: 10px;
+            border: 2px solid #e9ecef;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: center;
+            font-weight: 500;
+            transition: var(--transition);
+        }
+        
+        .priority-btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        .priority-btn.active {
+            border-color: var(--primary);
+            background: rgba(74, 108, 247, 0.05);
+        }
+        
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(74, 108, 247, 0.2);
+        }
+        
+        /* Timetable Preview */
+        .timetable-section {
+            background: white;
+            padding: 25px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+        }
+        
+        .timetable-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .stats {
+            display: flex;
+            gap: 20px;
+        }
+        
+        .stat-item {
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--secondary);
+        }
+        
+        .timetable-list {
+            margin-top: 20px;
+        }
+        
+        .time-slot {
+            display: flex;
+            align-items: center;
+            padding: 20px;
+            margin-bottom: 15px;
+            background: var(--light);
+            border-radius: 10px;
+            border-left: 6px solid var(--new-study);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .time-slot:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .time-slot.revision {
+            border-left-color: var(--revision);
+        }
+        
+        .time-slot.practice {
+            border-left-color: var(--practice);
+        }
+        
+        .time-slot.test {
+            border-left-color: var(--test);
+        }
+        
+        .time-slot.done {
+            opacity: 0.7;
+            background: #e8f5e9;
+        }
+        
+        .time-slot.missed {
+            opacity: 0.7;
+            background: #ffebee;
+        }
+        
+        .slot-time {
+            min-width: 120px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: var(--dark);
+        }
+        
+        .slot-content {
+            flex: 1;
+            padding: 0 20px;
+        }
+        
+        .slot-subject {
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: var(--dark);
+            margin-bottom: 5px;
+        }
+        
+        .slot-chapter {
+            color: var(--secondary);
+            margin-bottom: 5px;
+        }
+        
+        .slot-type {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-top: 5px;
+        }
+        
+        .type-new-study-badge {
+            background: rgba(74, 108, 247, 0.1);
+            color: var(--new-study);
+        }
+        
+        .type-revision-badge {
+            background: rgba(255, 193, 7, 0.1);
+            color: var(--revision);
+        }
+        
+        .type-practice-badge {
+            background: rgba(40, 167, 69, 0.1);
+            color: var(--practice);
+        }
+        
+        .type-test-badge {
+            background: rgba(220, 53, 69, 0.1);
+            color: var(--test);
+        }
+        
+        .slot-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .action-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+        
+        .action-btn.done {
+            background: var(--success);
+            color: white;
+        }
+        
+        .action-btn.missed {
+            background: var(--danger);
+            color: white;
+        }
+        
+        .action-btn.edit {
+            background: var(--secondary);
+            color: white;
+        }
+        
+        .action-btn:hover {
+            transform: scale(1.1);
+        }
+        
+        /* Smart Features Section */
+        .smart-features {
+            background: white;
+            padding: 25px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 30px;
+        }
+        
+        .suggestion-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .suggestion-title {
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .suggestion-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .btn-accept {
+            background: white;
+            color: var(--primary);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .btn-accept:hover {
+            background: #f8f9fa;
+            transform: translateY(-2px);
+        }
+        
+        .btn-ignore {
+            background: transparent;
+            color: white;
+            border: 2px solid white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .btn-ignore:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        /* Missed Slot Options */
+        .missed-options {
+            display: none;
+            background: #fff3cd;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            border-left: 4px solid var(--warning);
+        }
+        
+        .option-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .option-btn {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .btn-reschedule {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .btn-skip {
+            background: var(--secondary);
+            color: white;
+        }
+        
+        .btn-merge {
+            background: var(--success);
+            color: white;
+        }
+        
+        /* Legend */
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+        }
+        
+        .new-study-color {
+            background: var(--new-study);
+        }
+        
+        .revision-color {
+            background: var(--revision);
+        }
+        
+        .practice-color {
+            background: var(--practice);
+        }
+        
+        .test-color {
+            background: var(--test);
+        }
+        
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--secondary);
+        }
+        
+        .empty-icon {
+            font-size: 4rem;
+            color: #e9ecef;
+            margin-bottom: 20px;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .day-selector {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .timetable-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .time-slot {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .slot-time {
+                margin-bottom: 10px;
+            }
+            
+            .slot-content {
+                padding: 0;
+                margin-bottom: 15px;
+            }
+            
+            .slot-actions {
+                align-self: flex-end;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1><i class="fas fa-calendar-alt"></i> Smart Study Timetable</h1>
+            <p>You decide when, what, and how to study. We just help you stay on track! 🚀</p>
+        </div>
+        
+        <!-- Day Selector -->
+        <div class="day-selector">
+            <div class="day-nav">
+                <button class="day-btn active" onclick="changeDay('today')">
+                    <i class="fas fa-sun"></i> Today
+                </button>
+                <button class="day-btn" onclick="changeDay('tomorrow')">
+                    <i class="fas fa-moon"></i> Tomorrow
+                </button>
+                <button class="day-btn" onclick="changeDay('weekly')">
+                    <i class="fas fa-calendar-week"></i> Weekly View
+                </button>
+            </div>
+            
+            <div class="date-picker">
+                <i class="fas fa-calendar-day"></i>
+                <input type="date" id="selectedDate" class="date-input" value="">
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Add Slot Section -->
+            <div class="add-slot-section">
+                <h2 class="section-title"><i class="fas fa-plus-circle"></i> Add Study Slot</h2>
+                
+                <div class="form-group">
+                    <label class="form-label">⏰ Time Slot</label>
+                    <div class="time-group">
+                        <input type="time" id="startTime" class="form-control" value="09:00">
+                        <input type="time" id="endTime" class="form-control" value="10:00">
+                    </div>
+                    <div id="durationDisplay" class="form-label" style="text-align: right; margin-top: 5px;">Duration: 1 hour</div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">📚 Subject</label>
+                    <input type="text" id="subject" class="form-control" placeholder="e.g., Mathematics, Physics, Computer Networks">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">📖 Chapter / Topic</label>
+                    <input type="text" id="chapter" class="form-control" placeholder="e.g., Integration, Optics, Unit 3">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">🧠 Study Type</label>
+                    <div class="study-type-grid">
+                        <div class="study-type-btn type-new-study active" onclick="selectStudyType('new-study')">
+                            <i class="fas fa-book"></i>
+                            <span>New Study</span>
+                        </div>
+                        <div class="study-type-btn type-revision" onclick="selectStudyType('revision')">
+                            <i class="fas fa-redo"></i>
+                            <span>Revision</span>
+                        </div>
+                        <div class="study-type-btn type-practice" onclick="selectStudyType('practice')">
+                            <i class="fas fa-pen-alt"></i>
+                            <span>Practice</span>
+                        </div>
+                        <div class="study-type-btn type-test" onclick="selectStudyType('test')">
+                            <i class="fas fa-clipboard-check"></i>
+                            <span>Test</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Revision Options (Hidden by default) -->
+                <div class="form-group" id="revisionOptions" style="display: none;">
+                    <label class="form-label">📅 Revision Period</label>
+                    <select id="revisionPeriod" class="form-control">
+                        <option value="yesterday">Yesterday</option>
+                        <option value="3days">3 Days Ago</option>
+                        <option value="weekly">Weekly Revision</option>
+                        <option value="custom">Custom Date</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">🎯 Priority</label>
+                    <div class="priority-buttons">
+                        <button class="priority-btn" onclick="selectPriority('low')">Low</button>
+                        <button class="priority-btn active" onclick="selectPriority('medium')">Medium</button>
+                        <button class="priority-btn" onclick="selectPriority('high')">High</button>
+                    </div>
+                </div>
+                
+                <button class="btn-primary" onclick="addStudySlot()">
+                    <i class="fas fa-plus"></i> Add to Timetable
+                </button>
+            </div>
+            
+            <!-- Timetable Preview -->
+            <div class="timetable-section">
+                <div class="timetable-header">
+                    <h2 class="section-title"><i class="fas fa-list-alt"></i> Today's Schedule</h2>
+                    <div class="stats">
+                        <div class="stat-item">
+                            <div class="stat-value" id="totalSlots">0</div>
+                            <div class="stat-label">Total Slots</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="totalHours">0</div>
+                            <div class="stat-label">Study Hours</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="completedSlots">0</div>
+                            <div class="stat-label">Completed</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="timetable-list" id="timetableList">
+                    <!-- Time slots will be added here dynamically -->
+                </div>
+                
+                <!-- Empty State -->
+                <div class="empty-state" id="emptyState">
+                    <div class="empty-icon">
+                        <i class="fas fa-calendar-plus"></i>
+                    </div>
+                    <h3>No study slots scheduled for today</h3>
+                    <p>Add your first study slot to get started!</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Smart Features Section -->
+        <div class="smart-features">
+            <h2 class="section-title"><i class="fas fa-brain"></i> Smart Suggestions</h2>
+            
+            <!-- AI Suggestion Card -->
+            <div class="suggestion-card" id="aiSuggestion" style="display: none;">
+                <div class="suggestion-title">
+                    <i class="fas fa-lightbulb"></i> Study-Buddy Suggestion
+                </div>
+                <p id="suggestionText">You studied Computer Networks yesterday. Want to add a 30-minute revision today?</p>
+                <div class="suggestion-buttons">
+                    <button class="btn-accept" onclick="acceptSuggestion()">✔ Accept Suggestion</button>
+                    <button class="btn-ignore" onclick="ignoreSuggestion()">✖ Ignore</button>
+                </div>
+            </div>
+            
+            <!-- Missed Slot Options -->
+            <div class="missed-options" id="missedOptions">
+                <div class="suggestion-title">
+                    <i class="fas fa-clock"></i> Missed Study Slot
+                </div>
+                <p>You missed the last scheduled slot. What would you like to do?</p>
+                <div class="option-buttons">
+                    <button class="option-btn btn-reschedule" onclick="rescheduleSlot()">
+                        <i class="fas fa-calendar-plus"></i> Reschedule
+                    </button>
+                    <button class="option-btn btn-skip" onclick="skipSlot()">
+                        <i class="fas fa-forward"></i> Skip
+                    </button>
+                    <button class="option-btn btn-merge" onclick="mergeSlot()">
+                        <i class="fas fa-compress-arrows-alt"></i> Merge with next
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Legend -->
+        <div class="legend">
+            <div class="legend-item">
+                <div class="legend-color new-study-color"></div>
+                <span>New Study</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color revision-color"></div>
+                <span>Revision</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color practice-color"></div>
+                <span>Practice</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color test-color"></div>
+                <span>Test</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize variables
+        let studySlots = JSON.parse(localStorage.getItem("studySlots")) || [];
+        let currentDay = 'today';
+        let selectedStudyType = 'new-study';
+        let selectedPriority = 'medium';
+        let lastMissedSlot = null;
+        
+        // Initialize date picker with today's date
+        document.addEventListener('DOMContentLoaded', function() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('selectedDate').value = today;
+            document.getElementById('selectedDate').min = today;
+            
+            // Calculate duration on time change
+            document.getElementById('startTime').addEventListener('change', calculateDuration);
+            document.getElementById('endTime').addEventListener('change', calculateDuration);
+            
+            // Load study slots
+            loadStudySlots();
+            updateStats();
+            checkForSuggestions();
+            
+            // Check for missed slots
+            checkMissedSlots();
+            
+            // Calculate initial duration
+            calculateDuration();
+        });
+        
+        // Change day view
+        function changeDay(day) {
+            currentDay = day;
+            
+            // Update active button
+            document.querySelectorAll('.day-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Update date picker based on selection
+            const dateInput = document.getElementById('selectedDate');
+            const today = new Date();
+            
+            if (day === 'today') {
+                dateInput.value = today.toISOString().split('T')[0];
+            } else if (day === 'tomorrow') {
+                const tomorrow = new Date(today);
+                tomorrow.setDate(tomorrow.getDate() + 1);
+                dateInput.value = tomorrow.toISOString().split('T')[0];
+            } else if (day === 'weekly') {
+                // Show weekly view modal or redirect
+                alert('Weekly view would show all slots for the current week');
+            }
+            
+            // Reload slots for selected day
+            loadStudySlots();
+        }
+        
+        // Select study type
+        function selectStudyType(type) {
+            selectedStudyType = type;
+            
+            // Update active button
+            document.querySelectorAll('.study-type-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Show/hide revision options
+            const revisionOptions = document.getElementById('revisionOptions');
+            if (type === 'revision') {
+                revisionOptions.style.display = 'block';
+            } else {
+                revisionOptions.style.display = 'none';
+            }
+        }
+        
+        // Select priority
+        function selectPriority(priority) {
+            selectedPriority = priority;
+            
+            // Update active button
+            document.querySelectorAll('.priority-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+        }
+        
+        // Calculate duration between start and end time
+        function calculateDuration() {
+            const startTime = document.getElementById('startTime').value;
+            const endTime = document.getElementById('endTime').value;
+            
+            if (startTime && endTime) {
+                const start = new Date(`2000-01-01T${startTime}`);
+                const end = new Date(`2000-01-01T${endTime}`);
+                
+                let diff = end - start;
+                if (diff < 0) {
+                    // If end time is earlier than start time, assume it's the next day
+                    diff = (24 * 60 * 60 * 1000) + diff;
+                }
+                
+                const hours = Math.floor(diff / (1000 * 60 * 60));
+                const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+                
+                let durationText = '';
+                if (hours > 0) {
+                    durationText += `${hours} hour${hours > 1 ? 's' : ''} `;
+                }
+                if (minutes > 0) {
+                    durationText += `${minutes} minute${minutes > 1 ? 's' : ''}`;
+                }
+                
+                document.getElementById('durationDisplay').textContent = `Duration: ${durationText || '0 minutes'}`;
+            }
+        }
+        
+        // Add study slot to timetable
+        function addStudySlot() {
+            const date = document.getElementById('selectedDate').value;
+            const startTime = document.getElementById('startTime').value;
+            const endTime = document.getElementById('endTime').value;
+            const subject = document.getElementById('subject').value.trim();
+            const chapter = document.getElementById('chapter').value.trim();
+            
+            // Validation
+            if (!subject || !chapter || !startTime || !endTime) {
+                alert('Please fill in all required fields');
+                return;
+            }
+            
+            // Check for time conflicts
+            if (hasTimeConflict(date, startTime, endTime)) {
+                alert('This time slot conflicts with an existing study slot. Please choose a different time.');
+                return;
+            }
+            
+            // Create slot object
+            const slot = {
+                id: Date.now(),
+                date: date,
+                startTime: startTime,
+                endTime: endTime,
+                subject: subject,
+                chapter: chapter,
+                studyType: selectedStudyType,
+                priority: selectedPriority,
+                status: 'pending', // pending, done, missed, partially-done
+                createdAt: new Date().toISOString()
+            };
+            
+            // Add to array
+            studySlots.push(slot);
+            
+            // Save to localStorage
+            localStorage.setItem('studySlots', JSON.stringify(studySlots));
+            
+            // Clear form
+            document.getElementById('subject').value = '';
+            document.getElementById('chapter').value = '';
+            
+            // Reload timetable
+            loadStudySlots();
+            updateStats();
+            
+            // Show success message
+            showNotification('Study slot added successfully!', 'success');
+        }
+        
+        // Check for time conflicts
+        function hasTimeConflict(date, newStart, newEnd) {
+            const slotsForDate = studySlots.filter(slot => slot.date === date);
+            
+            for (const slot of slotsForDate) {
+                // Convert times to minutes for easier comparison
+                const slotStart = timeToMinutes(slot.startTime);
+                const slotEnd = timeToMinutes(slot.endTime);
+                const newStartMinutes = timeToMinutes(newStart);
+                const newEndMinutes = timeToMinutes(newEnd);
+                
+                // Check for overlap
+                if ((newStartMinutes >= slotStart && newStartMinutes < slotEnd) ||
+                    (newEndMinutes > slotStart && newEndMinutes <= slotEnd) ||
+                    (newStartMinutes <= slotStart && newEndMinutes >= slotEnd)) {
+                    return true;
+                }
+            }
+            
+            return false;
+        }
+        
+        // Convert time string to minutes
+        function timeToMinutes(timeStr) {
+            const [hours, minutes] = timeStr.split(':').map(Number);
+            return hours * 60 + minutes;
+        }
+        
+        // Load study slots for selected date
+        function loadStudySlots() {
+            const date = document.getElementById('selectedDate').value;
+            const timetableList = document.getElementById('timetableList');
+            const emptyState = document.getElementById('emptyState');
+            
+            // Filter slots for selected date
+            const slotsForDate = studySlots.filter(slot => slot.date === date);
+            
+            // Sort slots by start time
+            slotsForDate.sort((a, b) => timeToMinutes(a.startTime) - timeToMinutes(b.startTime));
+            
+            // Clear current list
+            timetableList.innerHTML = '';
+            
+            // Show empty state if no slots
+            if (slotsForDate.length === 0) {
+                emptyState.style.display = 'block';
+                return;
+            } else {
+                emptyState.style.display = 'none';
+            }
+            
+            // Create slot elements
+            slotsForDate.forEach(slot => {
+                const slotElement = document.createElement('div');
+                slotElement.className = `time-slot ${slot.studyType} ${slot.status}`;
+                slotElement.id = `slot-${slot.id}`;
+                
+                // Calculate duration
+                const startMinutes = timeToMinutes(slot.startTime);
+                const endMinutes = timeToMinutes(slot.endTime);
+                let duration = endMinutes - startMinutes;
+                if (duration < 0) duration += 24 * 60; // Handle overnight slots
+                
+                const hours = Math.floor(duration / 60);
+                const minutes = duration % 60;
+                
+                // Get type badge class
+                let typeBadgeClass = '';
+                switch(slot.studyType) {
+                    case 'new-study':
+                        typeBadgeClass = 'type-new-study-badge';
+                        break;
+                    case 'revision':
+                        typeBadgeClass = 'type-revision-badge';
+                        break;
+                    case 'practice':
+                        typeBadgeClass = 'type-practice-badge';
+                        break;
+                    case 'test':
+                        typeBadgeClass = 'type-test-badge';
+                        break;
+                }
+                
+                // Get priority icon
+                let priorityIcon = '';
+                switch(slot.priority) {
+                    case 'low':
+                        priorityIcon = '⬇️';
+                        break;
+                    case 'medium':
+                        priorityIcon = '⏺️';
+                        break;
+                    case 'high':
+                        priorityIcon = '⬆️';
+                        break;
+                }
+                
+                slotElement.innerHTML = `
+                    <div class="slot-time">
+                        ${slot.startTime} - ${slot.endTime}<br>
+                        <small>${hours}h ${minutes > 0 ? `${minutes}m` : ''}</small>
+                    </div>
+                    <div class="slot-content">
+                        <div class="slot-subject">
+                            ${slot.subject} ${priorityIcon}
+                        </div>
+                        <div class="slot-chapter">
+                            ${slot.chapter}
+                        </div>
+                        <div class="slot-type ${typeBadgeClass}">
+                            ${slot.studyType.charAt(0).toUpperCase() + slot.studyType.slice(1)}
+                        </div>
+                    </div>
+                    <div class="slot-actions">
+                        <button class="action-btn done" onclick="updateSlotStatus(${slot.id}, 'done')" title="Mark as Done">
+                            <i class="fas fa-check"></i>
+                        </button>
+                        <button class="action-btn missed" onclick="updateSlotStatus(${slot.id}, 'missed')" title="Mark as Missed">
+                            <i class="fas fa-times"></i>
+                        </button>
+                        <button class="action-btn edit" onclick="editSlot(${slot.id})" title="Edit Slot">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                    </div>
+                `;
+                
+                timetableList.appendChild(slotElement);
+            });
+        }
+        
+        // Update slot status
+        function updateSlotStatus(slotId, status) {
+            const slotIndex = studySlots.findIndex(slot => slot.id === slotId);
+            
+            if (slotIndex !== -1) {
+                studySlots[slotIndex].status = status;
+                localStorage.setItem('studySlots', JSON.stringify(studySlots));
+                
+                // Update UI
+                loadStudySlots();
+                updateStats();
+                
+                // If marked as missed, show missed options
+                if (status === 'missed') {
+                    lastMissedSlot = studySlots[slotIndex];
+                    showMissedOptions();
+                }
+                
+                // Show notification
+                const statusText = status === 'done' ? 'completed' : 'missed';
+                showNotification(`Study slot marked as ${statusText}!`, 'success');
+            }
+        }
+        
+        // Edit slot
+        function editSlot(slotId) {
+            const slot = studySlots.find(s => s.id === slotId);
+            
+            if (slot) {
+                // Populate form with slot data
+                document.getElementById('selectedDate').value = slot.date;
+                document.getElementById('startTime').value = slot.startTime;
+                document.getElementById('endTime').value = slot.endTime;
+                document.getElementById('subject').value = slot.subject;
+                document.getElementById('chapter').value = slot.chapter;
+                
+                // Set study type
+                selectStudyType(slot.studyType);
+                
+                // Set priority
+                selectPriority(slot.priority);
+                
+                // Remove slot from array
+                studySlots = studySlots.filter(s => s.id !== slotId);
+                localStorage.setItem('studySlots', JSON.stringify(studySlots));
+                
+                // Reload timetable
+                loadStudySlots();
+                updateStats();
+                
+                // Show notification
+                showNotification('Slot loaded for editing. Update details and click "Add to Timetable" to save changes.', 'info');
+            }
+        }
+        
+        // Update statistics
+        function updateStats() {
+            const date = document.getElementById('selectedDate').value;
+            const slotsForDate = studySlots.filter(slot => slot.date === date);
+            
+            // Update stats
+            document.getElementById('totalSlots').textContent = slotsForDate.length;
+            
+            // Calculate total hours
+            let totalMinutes = 0;
+            slotsForDate.forEach(slot => {
+                const startMinutes = timeToMinutes(slot.startTime);
+                const endMinutes = timeToMinutes(slot.endTime);
+                let duration = endMinutes - startMinutes;
+                if (duration < 0) duration += 24 * 60;
+                totalMinutes += duration;
+            });
+            
+            const totalHours = (totalMinutes / 60).toFixed(1);
+            document.getElementById('totalHours').textContent = totalHours;
+            
+            // Count completed slots
+            const completedSlots = slotsForDate.filter(slot => slot.status === 'done').length;
+            document.getElementById('completedSlots').textContent = completedSlots;
+        }
+        
+        // Check for missed slots
+        function checkMissedSlots() {
+            const now = new Date();
+            const currentTime = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+            const today = now.toISOString().split('T')[0];
+            const currentMinutes = timeToMinutes(currentTime);
+            
+            // Check for slots that should have started but are still pending
+            const pendingSlots = studySlots.filter(slot => 
+                slot.date === today && 
+                slot.status === 'pending' &&
+                timeToMinutes(slot.startTime) < currentMinutes
+            );
+            
+            if (pendingSlots.length > 0) {
+                // Mark the earliest missed slot as missed
+                const earliestSlot = pendingSlots.sort((a, b) => 
+                    timeToMinutes(a.startTime) - timeToMinutes(b.startTime)
+                )[0];
+                
+                updateSlotStatus(earliestSlot.id, 'missed');
+            }
+        }
+        
+        // Show missed slot options
+        function showMissedOptions() {
+            document.getElementById('missedOptions').style.display = 'block';
+        }
+        
+        // Hide missed slot options
+        function hideMissedOptions() {
+            document.getElementById('missedOptions').style.display = 'none';
+        }
+        
+        // Reschedule missed slot
+        function rescheduleSlot() {
+            if (lastMissedSlot) {
+                // Suggest next available time (1 hour from now)
+                const now = new Date();
+                now.setHours(now.getHours() + 1);
+                const nextHour = `${now.getHours().toString().padStart(2, '0')}:00`;
+                
+                // Set form values
+                document.getElementById('selectedDate').value = new Date().toISOString().split('T')[0];
+                document.getElementById('startTime').value = nextHour;
+                
+                // Calculate end time (same duration as before)
+                const startMinutes = timeToMinutes(lastMissedSlot.startTime);
+                const endMinutes = timeToMinutes(lastMissedSlot.endTime);
+                let duration = endMinutes - startMinutes;
+                if (duration < 0) duration += 24 * 60;
+                
+                const nextHourMinutes = timeToMinutes(nextHour);
+                const newEndMinutes = nextHourMinutes + duration;
+                const newEndHour = Math.floor(newEndMinutes / 60) % 24;
+                const newEndMinute = newEndMinutes % 60;
+                const newEndTime = `${newEndHour.toString().padStart(2, '0')}:${newEndMinute.toString().padStart(2, '0')}`;
+                
+                document.getElementById('endTime').value = newEndTime;
+                document.getElementById('subject').value = lastMissedSlot.subject;
+                document.getElementById('chapter').value = lastMissedSlot.chapter;
+                
+                // Set study type and priority
+                selectStudyType(lastMissedSlot.studyType);
+                selectPriority(lastMissedSlot.priority);
+                
+                // Hide missed options
+                hideMissedOptions();
+                
+                // Show notification
+                showNotification('Reschedule form populated. Click "Add to Timetable" to save.', 'info');
+            }
+        }
+        
+        // Skip missed slot
+        function skipSlot() {
+            if (lastMissedSlot) {
+                // Just hide the options
+                hideMissedOptions();
+                showNotification('Missed slot skipped.', 'info');
+            }
+        }
+        
+        // Merge missed slot with next
+        function mergeSlot() {
+            // This would merge with the next scheduled slot
+            // Implementation would find the next slot and extend its duration
+            alert('Merging functionality would combine the missed slot with your next scheduled study session.');
+            hideMissedOptions();
+        }
+        
+        // Check for AI suggestions
+        function checkForSuggestions() {
+            // Check if user studied something yesterday that needs revision
+            const yesterday = new Date();
+            yesterday.setDate(yesterday.getDate() - 1);
+            const yesterdayStr = yesterday.toISOString().split('T')[0];
+            
+            const yesterdaySlots = studySlots.filter(slot => 
+                slot.date === yesterdayStr && 
+                (slot.studyType === 'new-study' || slot.studyType === 'practice')
+            );
+            
+            if (yesterdaySlots.length > 0) {
+                // Pick a random subject from yesterday
+                const randomSlot = yesterdaySlots[Math.floor(Math.random() * yesterdaySlots.length)];
+                
+                // Show suggestion
+                document.getElementById('suggestionText').textContent = 
+                    `You studied "${randomSlot.subject} - ${randomSlot.chapter}" yesterday. Want to add a 30-minute revision today?`;
+                document.getElementById('aiSuggestion').style.display = 'block';
+            }
+        }
+        
+        // Accept AI suggestion
+        function acceptSuggestion() {
+            // Add a revision slot for the suggested topic
+            const suggestionText = document.getElementById('suggestionText').textContent;
+            const match = suggestionText.match(/"(.*?) - (.*?)"/);
+            
+            if (match) {
+                const [, subject, chapter] = match;
+                
+                // Set current time + 30 minutes as start time
+                const now = new Date();
+                now.setMinutes(now.getMinutes() + 30);
+                const startTime = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+                
+                // Set end time (30 minutes later)
+                now.setMinutes(now.getMinutes() + 30);
+                const endTime = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+                
+                // Set form values
+                document.getElementById('selectedDate').value = new Date().toISOString().split('T')[0];
+                document.getElementById('startTime').value = startTime;
+                document.getElementById('endTime').value = endTime;
+                document.getElementById('subject').value = subject;
+                document.getElementById('chapter').value = chapter;
+                
+                // Set as revision
+                selectStudyType('revision');
+                selectPriority('medium');
+                
+                // Hide suggestion
+                document.getElementById('aiSuggestion').style.display = 'none';
+                
+                // Show notification
+                showNotification('Suggestion accepted! Form populated with revision slot.', 'success');
+            }
+        }
+        
+        // Ignore AI suggestion
+        function ignoreSuggestion() {
+            document.getElementById('aiSuggestion').style.display = 'none';
+            showNotification('Suggestion ignored.', 'info');
+        }
+        
+        // Show notification
+        function showNotification(message, type) {
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.textContent = message;
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 15px 20px;
+                border-radius: 8px;
+                background: ${type === 'success' ? '#28a745' : type === 'error' ? '#dc3545' : '#17a2b8'};
+                color: white;
+                font-weight: 500;
+                z-index: 1000;
+                box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+                animation: slideIn 0.3s ease;
+            `;
+            
+            // Add to page
+            document.body.appendChild(notification);
+            
+            // Remove after 3 seconds
+            setTimeout(() => {
+                notification.style.animation = 'slideOut 0.3s ease';
+                setTimeout(() => {
+                    document.body.removeChild(notification);
+                }, 300);
+            }, 3000);
+        }
+        
+        // Add CSS for notification animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideIn {
+                from { transform: translateX(100%); opacity: 0; }
+                to { transform: translateX(0); opacity: 1; }
+            }
+            @keyframes slideOut {
+                from { transform: translateX(0); opacity: 1; }
+                to { transform: translateX(100%); opacity: 0; }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>

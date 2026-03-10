@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Study Material | Study-Buddy</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+body {
+  margin: 0;
+  font-family: 'Inter', sans-serif;
+  background: #f4f6fb;
+}
+
+.container {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* SIDEBAR */
+.sidebar {
+  width: 240px;
+  background: #111827;
+  color: white;
+  padding: 20px;
+}
+.sidebar h2 {
+  text-align: center;
+  margin-bottom: 30px;
+}
+.sidebar ul {
+  list-style: none;
+  padding: 0;
+}
+.sidebar li {
+  padding: 12px;
+  cursor: pointer;
+  border-radius: 8px;
+}
+.sidebar li:hover,
+.sidebar li.active {
+  background: #7c3aed;
+}
+
+/* MAIN */
+.main {
+  flex: 1;
+  padding: 30px;
+}
+
+/* HEADER */
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+}
+.header h2 {
+  margin: 0;
+}
+.search-box input {
+  padding: 10px;
+  width: 260px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+}
+
+/* FILTERS */
+.filters {
+  margin-bottom: 25px;
+}
+.filters button {
+  padding: 8px 16px;
+  border: none;
+  border-radius: 20px;
+  margin-right: 10px;
+  cursor: pointer;
+  background: #e5e7eb;
+}
+.filters button.active {
+  background: #7c3aed;
+  color: white;
+}
+
+/* MATERIAL GRID */
+.material-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+}
+
+.material-card {
+  background: white;
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+}
+
+.material-card i {
+  font-size: 32px;
+  color: #7c3aed;
+  margin-bottom: 10px;
+}
+
+.material-card h4 {
+  margin: 10px 0 5px;
+}
+
+.material-card p {
+  font-size: 14px;
+  color: gray;
+}
+
+.badge {
+  display: inline-block;
+  padding: 4px 10px;
+  font-size: 12px;
+  border-radius: 12px;
+  background: #dcfce7;
+  color: #166534;
+  margin-bottom: 10px;
+}
+
+.card-actions {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 15px;
+}
+
+.card-actions button {
+  border: none;
+  background: none;
+  cursor: pointer;
+  color: #7c3aed;
+  font-size: 14px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <h2>Study-Buddy</h2>
+    <ul>
+      <li onclick="location.href='index.html'">🏠 Home</li>
+      <li onclick="location.href='profile.html'">👤 Profile</li>
+      <li onclick="location.href='buddy.html'">🤖 Buddy</li>
+      <li onclick="location.href='exam.html'">🧪 Exam</li>
+      <li class="active">📚 Study Material</li>
+      <li onclick="location.href='war.html'">⚔️ War Mode</li>
+    </ul>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <!-- HEADER -->
+    <div class="header">
+      <div>
+        <h2>Study Material</h2>
+        <p style="color:gray">Offline-ready learning resources</p>
+      </div>
+      <div class="search-box">
+        <input type="text" placeholder="Search material...">
+      </div>
+    </div>
+
+    <!-- FILTERS -->
+    <div class="filters">
+      <button class="active">All</button>
+      <button>Notes</button>
+      <button>PDF</button>
+      <button>Previous Papers</button>
+      <button>Downloaded</button>
+    </div>
+
+    <!-- MATERIAL GRID -->
+    <div class="material-grid">
+
+      <div class="material-card">
+        <i class="fas fa-file-pdf"></i>
+        <span class="badge">Offline</span>
+        <h4>DBMS Complete Notes</h4>
+        <p>Subject: DBMS</p>
+        <p>Size: 24 MB</p>
+        <div class="card-actions">
+          <button><i class="fas fa-eye"></i> Preview</button>
+          <button><i class="fas fa-download"></i> Download</button>
+        </div>
+      </div>
+
+      <div class="material-card">
+        <i class="fas fa-file-alt"></i>
+        <h4>OS Previous Papers</h4>
+        <p>2018 – 2025</p>
+        <p>Size: 18 MB</p>
+        <div class="card-actions">
+          <button><i class="fas fa-eye"></i> Preview</button>
+          <button><i class="fas fa-download"></i> Download</button>
+        </div>
+      </div>
+
+      <div class="material-card">
+        <i class="fas fa-file-contract"></i>
+        <h4>CN Important Questions</h4>
+        <p>Exam Focused</p>
+        <p>Size: 12 MB</p>
+        <div class="card-actions">
+          <button><i class="fas fa-eye"></i> Preview</button>
+          <button><i class="fas fa-download"></i> Download</button>
+        </div>
+      </div>
+
+      <div class="material-card">
+        <i class="fas fa-book"></i>
+        <h4>DSA Revision Sheet</h4>
+        <p>Quick Revision</p>
+        <p>Size: 8 MB</p>
+        <div class="card-actions">
+          <button><i class="fas fa-eye"></i> Preview</button>
+          <button><i class="fas fa-download"></i> Download</button>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+</div>
+
+</body>
+</html>
